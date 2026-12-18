@@ -8,9 +8,9 @@ const ZODIAC_NAMES = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Li
 
 // Professional Cold Element Colors: Fire (Cool Coral), Earth (Teal Mint), Air (Ice Cyan), Water (Sapphire Blue)
 const ZODIAC_COLORS = [
-    "#f87171", "#2dd4bf", "#38bdf8", "#60a5fa",
-    "#f87171", "#2dd4bf", "#38bdf8", "#60a5fa",
-    "#f87171", "#2dd4bf", "#38bdf8", "#60a5fa"
+    "#f87171", "#2dd4bf", "#9d8ff8", "#b7acfa",
+    "#f87171", "#2dd4bf", "#9d8ff8", "#b7acfa",
+    "#f87171", "#2dd4bf", "#9d8ff8", "#b7acfa"
 ];
 
 function renderNatalWheel(svgContainer, chartData) {
@@ -35,9 +35,9 @@ function renderNatalWheel(svgContainer, chartData) {
     let svg = `<svg width="100%" height="100%" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
 
     // 1. Background Circles (Cold Platinum & Ice Cyan Strokes)
-    svg += `<circle cx="${center}" cy="${center}" r="${rOuter}" fill="rgba(15, 23, 42, 0.7)" stroke="#38bdf8" stroke-width="2" />`;
+    svg += `<circle cx="${center}" cy="${center}" r="${rOuter}" fill="rgba(20, 24, 33, 0.7)" stroke="#9d8ff8" stroke-width="2" />`;
     svg += `<circle cx="${center}" cy="${center}" r="${rInner}" fill="none" stroke="rgba(226, 232, 240, 0.2)" stroke-width="1.5" />`;
-    svg += `<circle cx="${center}" cy="${center}" r="${rAspects}" fill="rgba(7, 10, 18, 0.88)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1" />`;
+    svg += `<circle cx="${center}" cy="${center}" r="${rAspects}" fill="rgba(7, 10, 18, 0.88)" stroke="rgba(139, 124, 246, 0.25)" stroke-width="1" />`;
 
     // 2. Render 12 Zodiac Segments (30° each)
     for (let i = 0; i < 12; i++) {
@@ -58,7 +58,7 @@ function renderNatalWheel(svgContainer, chartData) {
 
         svg += `
             <g class="natal-zodiac-node" data-zodiac="${ZODIAC_NAMES[i]}" style="cursor: pointer;">
-                <text x="${symbolX}" y="${symbolY + 5}" font-size="16" fill="${ZODIAC_COLORS[i]}" text-anchor="middle" font-family="Outfit">${ZODIAC_SYMBOLS[i]}</text>
+                <text x="${symbolX}" y="${symbolY + 5}" font-size="16" fill="${ZODIAC_COLORS[i]}" text-anchor="middle" font-family="Outfit">${ZODIAC_SYMBOLS[i]}︎</text>
                 <title>Zodiac Sign: ${ZODIAC_NAMES[i]} (Click for sign guide)</title>
             </g>
         `;
@@ -75,7 +75,7 @@ function renderNatalWheel(svgContainer, chartData) {
             const y2 = center + rAspects * Math.sin(angle);
 
             const isMainAxis = h.house === 1 || h.house === 10;
-            const color = isMainAxis ? "#38bdf8" : "rgba(226, 232, 240, 0.25)";
+            const color = isMainAxis ? "#9d8ff8" : "rgba(226, 232, 240, 0.25)";
             const width = isMainAxis ? 2.5 : 1.5;
 
             svg += `
@@ -103,8 +103,8 @@ function renderNatalWheel(svgContainer, chartData) {
                 const y2 = center + rAspects * Math.sin(a2);
 
                 let strokeColor = "rgba(148, 163, 184, 0.3)";
-                if (asp.nature && asp.nature.includes("Harmonious")) strokeColor = "rgba(56, 189, 248, 0.6)";
-                if (asp.nature && asp.nature.includes("Challenging")) strokeColor = "rgba(129, 140, 248, 0.7)";
+                if (asp.nature && asp.nature.includes("Harmonious")) strokeColor = "rgba(139, 124, 246, 0.6)";
+                if (asp.nature && asp.nature.includes("Challenging")) strokeColor = "rgba(224, 185, 120, 0.7)";
 
                 svg += `
                     <g class="natal-aspect-node" data-aspect-index="${idx}" style="cursor: pointer;">
@@ -126,8 +126,8 @@ function renderNatalWheel(svgContainer, chartData) {
 
             svg += `
                 <g class="natal-planet-node" data-planet="${p.name}" style="cursor: pointer;">
-                    <circle cx="${px}" cy="${py}" r="14" fill="rgba(15, 23, 42, 0.95)" stroke="#38bdf8" stroke-width="2" />
-                    <text x="${px}" y="${py + 4}" font-size="13" fill="#e2e8f0" text-anchor="middle" font-weight="bold">${p.symbol || '☉'}</text>
+                    <circle cx="${px}" cy="${py}" r="14" fill="rgba(20, 24, 33, 0.95)" stroke="#9d8ff8" stroke-width="2" />
+                    <text x="${px}" y="${py + 4}" font-size="13" fill="#e2e8f0" text-anchor="middle" font-weight="bold">${p.symbol || '☉'}︎</text>
                     <title>${p.name}: ${p.formatted || p.sign} (${p.house_name || ''}) - Click for Planet Guide</title>
                 </g>
             `;

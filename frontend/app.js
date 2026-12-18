@@ -51,7 +51,7 @@ function initLocationSearch() {
 
                 dropdown.innerHTML = cities.map(c => `
                     <div class="suggestion-item" data-lat="${c.lat}" data-lon="${c.lon}" data-name="${c.display_name}">
-                        📍 ${c.display_name}
+                        ${c.display_name}
                     </div>
                 `).join("");
 
@@ -95,11 +95,11 @@ function initLocationSearch() {
                     lonInput.value = lon;
                     cityInput.value = "Current GPS Location";
                     badge.textContent = `Coords: ${Math.abs(lat)}° ${lat >= 0 ? 'N' : 'S'}, ${Math.abs(lon)}° ${lon >= 0 ? 'E' : 'W'}`;
-                    geoBtn.textContent = "📍 GPS";
+                    geoBtn.textContent = "GPS";
                 },
                 (err) => {
                     alert("Unable to retrieve GPS location. Please type your city manually.");
-                    geoBtn.textContent = "📍 GPS";
+                    geoBtn.textContent = "GPS";
                 }
             );
         } else {
@@ -140,19 +140,19 @@ function updatePDFUnlockChecklist() {
 
     if (chkProfile) {
         chkProfile.innerHTML = window.reportRequirements.profile ? 
-            `<strong style="color: #38bdf8;">🟢 Step 1: Birth Profile Computed</strong>` : 
+            `<strong style="color: #9d8ff8;">🟢 Step 1: Birth Profile Computed</strong>` : 
             `⚪ Step 1: Birth Profile Computed`;
     }
 
     if (chkMobile) {
         chkMobile.innerHTML = window.reportRequirements.mobile ? 
-            `<strong style="color: #38bdf8;">🟢 Step 2: Mobile Numbers Analyzed</strong>` : 
+            `<strong style="color: #9d8ff8;">🟢 Step 2: Mobile Numbers Analyzed</strong>` : 
             `⚪ Step 2: Mobile Numbers Analyzed`;
     }
 
     if (chkSynastry) {
         chkSynastry.innerHTML = window.reportRequirements.synastry ? 
-            `<strong style="color: #38bdf8;">🟢 Step 3: Tab 5 Synastry Match Computed</strong>` : 
+            `<strong style="color: #9d8ff8;">🟢 Step 3: Tab 5 Synastry Match Computed</strong>` : 
             `⚪ Step 3: Tab 5 Synastry Match Computed`;
     }
 
@@ -167,15 +167,15 @@ function updatePDFUnlockChecklist() {
             pdfBtn.style.cursor = "pointer";
             pdfBtn.style.background = "linear-gradient(135deg, #10b981, #059669)";
             pdfBtn.style.borderColor = "#34d399";
-            pdfBtnText.innerHTML = "📄 Download Full PDF Report (3/3 Complete)";
+            pdfBtnText.innerHTML = "Download Full PDF Report (3/3 Complete)";
             pdfBtn.title = "All 3 requirements completed! Click to download your full PDF report.";
         } else {
             pdfBtn.disabled = true;
             pdfBtn.style.opacity = "0.45";
             pdfBtn.style.cursor = "not-allowed";
-            pdfBtn.style.background = "linear-gradient(135deg, #0284c7, #38bdf8)";
-            pdfBtn.style.borderColor = "#38bdf8";
-            pdfBtnText.innerHTML = `🔒 Download PDF Report (${count}/3 Steps)`;
+            pdfBtn.style.background = "linear-gradient(135deg, #6d5ce7, #9d8ff8)";
+            pdfBtn.style.borderColor = "#9d8ff8";
+            pdfBtnText.innerHTML = `Download PDF Report (${count}/3 Steps)`;
             pdfBtn.title = "Please complete all 3 steps (Birth Profile, Mobile Numbers, and Tab 5 Synastry) to unlock your PDF report.";
         }
     }
@@ -259,32 +259,7 @@ async function recalculateMobileNumbers() {
         window.currentNumerologyData = data;
         
         // Render 4-Mobile Number Inspector Grid
-        const mobileGrid = document.getElementById("mobile-analysis-grid");
-        if (mobileGrid && data.mobile_analysis) {
-            let mobHtml = "";
-            data.mobile_analysis.mobile_analysis_list.forEach(mob => {
-                const isBest = data.mobile_analysis.best_recommended_mobile && data.mobile_analysis.best_recommended_mobile.mobile_number === mob.mobile_number;
-                mobHtml += `
-                    <div class="synastry-detail-card" style="${isBest ? 'border-color: var(--accent-cyan); box-shadow: 0 0 20px var(--cyan-glow); background: rgba(56, 189, 248, 0.08);' : ''}">
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 0.4rem; margin-bottom: 0.5rem;">
-                            <div>
-                                <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Mobile #${mob.index}</span>
-                                <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); font-size: 1.15rem; margin: 0;">${mob.mobile_number}</h4>
-                            </div>
-                            ${isBest ? '<span class="synastry-title-badge" style="font-size: 0.75rem; padding: 0.2rem 0.6rem;">🏆 #1 Top Recommended</span>' : `<span style="font-size: 0.85rem; font-weight: 700; color: var(--accent-cyan);">${mob.compatibility_score}% Score</span>`}
-                        </div>
-                        <div style="font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.3rem;">
-                            Digit Sum: <strong>${mob.raw_sum}</strong> &nbsp;➔&nbsp; Total Single Digit: <strong style="color: var(--accent-cyan); font-size: 1.1rem;">#${mob.total_single_digit}</strong>
-                        </div>
-                        <p style="font-size: 0.85rem; color: var(--accent-indigo); font-weight: 600; margin: 0.2rem 0;">🪐 Ruling Planet: ${mob.ruling_planet}</p>
-                        <p style="font-size: 0.83rem; color: var(--text-muted); margin-top: 0.3rem;"><strong>Vibe:</strong> ${mob.vibe}</p>
-                        <p style="font-size: 0.83rem; color: var(--text-muted); margin-top: 0.2rem;"><strong>Best Suited For:</strong> ${mob.best_suited_for}</p>
-                        <p style="font-size: 0.83rem; color: var(--accent-cyan); font-weight: 600; margin-top: 0.4rem;">${mob.compatibility_label}</p>
-                    </div>
-                `;
-            });
-            mobileGrid.innerHTML = mobHtml;
-        }
+        if (data.mobile_analysis) renderMobileAnalysis(data.mobile_analysis);
 
         window.reportRequirements.mobile = true;
         updatePDFUnlockChecklist();
@@ -426,7 +401,7 @@ function updateAstrologyUI(data) {
                         <span>${count} (${pct}%)</span>
                     </div>
                     <div class="bar-track">
-                        <div class="bar-fill" style="width: ${pct}%; background: linear-gradient(90deg, #818cf8, #c084fc);"></div>
+                        <div class="bar-fill" style="width: ${pct}%; background: linear-gradient(90deg, #e0b978, #c084fc);"></div>
                     </div>
                 </div>
             `;
@@ -486,7 +461,7 @@ function updateAstrologyUI(data) {
                     <td><span style="color: var(--accent-cyan); font-weight: 700;">${asp.symbol} ${asp.aspect}</span></td>
                     <td>${asp.exact_angle}° (Orb ${asp.orb}°)</td>
                     <td>
-                        <span class="synastry-title-badge" style="font-size: 0.75rem; padding: 0.2rem 0.55rem; ${isHarmonious ? 'background: rgba(56,189,248,0.12); color: #38bdf8;' : 'background: rgba(248,113,113,0.12); color: #f87171;'}">
+                        <span class="synastry-title-badge" style="font-size: 0.75rem; padding: 0.2rem 0.55rem; ${isHarmonious ? 'background: rgba(139, 124, 246,0.12); color: #9d8ff8;' : 'background: rgba(248,113,113,0.12); color: #f87171;'}">
                             ${asp.nature}
                         </span>
                     </td>
@@ -526,13 +501,13 @@ function openAstrologyGuideModal(type, data) {
                 <p>${data.house_interpretation}</p>
             </div>
 
-            <div class="modal-detail-row" style="border-color: rgba(56, 189, 248, 0.4);">
-                <label style="color: var(--accent-cyan);">🎯 Practical Life Guide & Action Strategy</label>
+            <div class="modal-detail-row" style="border-color: rgba(139, 124, 246, 0.4);">
+                <label style="color: var(--accent-cyan);">Practical Life Guide & Action Strategy</label>
                 <p>${data.guidance}</p>
             </div>
         `;
     } else if (type === "house") {
-        modalTitle.textContent = `🏰 ${data.name}`;
+        modalTitle.textContent = `${data.name}`;
         modalBody.innerHTML = `
             <div class="modal-detail-row" style="border-color: var(--accent-cyan);">
                 <label>Life Domain & Scope</label>
@@ -548,13 +523,13 @@ function openAstrologyGuideModal(type, data) {
                 <label>Resident Planets in this House</label>
                 <p>${data.residents && data.residents.length > 0 ? data.residents.join(", ") : 'No major planets present in this house cusp.'}</p>
             </div>
-            <div class="modal-detail-row" style="border-color: rgba(56, 189, 248, 0.4);">
-                <label style="color: var(--accent-cyan);">🎯 House Mastery Guidance</label>
+            <div class="modal-detail-row" style="border-color: rgba(139, 124, 246, 0.4);">
+                <label style="color: var(--accent-cyan);">House Mastery Guidance</label>
                 <p>${data.guidance}</p>
             </div>
         `;
     } else if (type === "aspect") {
-        modalTitle.textContent = `⚡ Aspect: ${data.body1} ${data.symbol} ${data.body2} (${data.aspect})`;
+        modalTitle.textContent = `Aspect: ${data.body1} ${data.symbol} ${data.body2} (${data.aspect})`;
         modalBody.innerHTML = `
             <div class="modal-detail-row" style="border-color: var(--accent-cyan);">
                 <label>Aspect Nature & Synergy</label>
@@ -566,13 +541,13 @@ function openAstrologyGuideModal(type, data) {
                 <label>Orb Precision</label>
                 <p>Exact Angle: <strong>${data.exact_angle}°</strong> (Orb: ${data.orb}°)</p>
             </div>
-            <div class="modal-detail-row" style="border-color: rgba(129, 140, 248, 0.4);">
-                <label style="color: var(--accent-indigo);">💡 Aspect Guidance & Integration Strategy</label>
+            <div class="modal-detail-row" style="border-color: rgba(224, 185, 120, 0.4);">
+                <label style="color: var(--accent-indigo);">Aspect Guidance & Integration Strategy</label>
                 <p>${data.guidance || 'Channel this planetary conversation into conscious growth.'}</p>
             </div>
         `;
     } else if (type === "zodiac") {
-        modalTitle.textContent = `✨ Zodiac Sign: ${data.name}`;
+        modalTitle.textContent = `Zodiac Sign: ${data.name}`;
         modalBody.innerHTML = `
             <div class="modal-detail-row">
                 <label>Zodiac Archetype</label>
@@ -632,7 +607,7 @@ function updateNumerologyUI(data) {
         Object.entries(data.loshu_grid.planes).forEach(([name, plane]) => {
             planesHtml += `
                 <div class="plane-item ${plane.present ? 'active' : ''}">
-                    <span class="plane-status">${plane.present ? '✨' : '⚪'}</span>
+                    <span class="plane-status">${plane.present ? '' : '⚪'}</span>
                     <div class="plane-text">
                         <h5>${name}</h5>
                         <p>${plane.desc}</p>
@@ -646,7 +621,7 @@ function updateNumerologyUI(data) {
         const remediesGrid = document.getElementById("missing-remedies-grid");
         let remediesHtml = "";
         if (data.loshu_grid.missing_numbers.length === 0) {
-            remediesHtml = "<p style='color: var(--gold);'>🌟 Complete Lo Shu Balance — No missing number remedies required!</p>";
+            remediesHtml = "<p style='color: var(--gold);'>Complete Lo Shu Balance — No missing number remedies required!</p>";
         } else {
             data.loshu_grid.missing_numbers.forEach(item => {
                 remediesHtml += `
@@ -706,13 +681,13 @@ function renderNumerologyCoreCards(data) {
             <p class="num-desc">${data.life_path.meaning.description}</p>
         </div>
 
-        <div class="num-card" style="border-color: var(--accent-cyan); background: rgba(15, 23, 42, 0.9);">
+        <div class="num-card" style="border-color: var(--accent-cyan); background: rgba(20, 24, 33, 0.9);">
             <h4>Expression Number (${isChaldean ? 'Chaldean Primary' : 'Pythagorean Option'})</h4>
             <div class="num-badge">${isChaldean ? `#${exprRaw} ➔ #${exprNum}` : exprNum}</div>
             <div class="num-title">${isChaldean && chalCompound ? `${chalCompound} (#${exprRaw})` : exprTitle}</div>
             <p class="num-desc">${exprDesc}</p>
             <small style="color: var(--accent-cyan); font-weight: 600; margin-top: 0.3rem;">
-                ${isChaldean ? '🔯 Chaldean Sound Vibration System (Cheiro Standard)' : '📐 Pythagorean Western System'}
+                ${isChaldean ? 'Chaldean Sound Vibration System (Cheiro Standard)' : 'Pythagorean Western System'}
             </small>
         </div>
 
@@ -737,7 +712,7 @@ function renderNumerologyCoreCards(data) {
         matrix.innerHTML = `
             <div class="glass-panel" style="${isChaldean ? 'border-color: var(--accent-cyan); box-shadow: 0 0 15px var(--cyan-glow);' : ''}">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <h4 style="color: var(--accent-cyan);">🔯 Chaldean System (Primary Default)</h4>
+                    <h4 style="color: var(--accent-cyan);">Chaldean System (Primary Default)</h4>
                     ${isChaldean ? '<span class="synastry-title-badge" style="font-size: 0.75rem;">Active System</span>' : ''}
                 </div>
                 <p style="margin: 0.5rem 0; color: var(--text-main);">Chaldean Compound Expression: <strong style="color: var(--accent-cyan); font-size: 1.1rem;">#${data.chaldean.compound_number} (${data.chaldean.compound_meaning ? data.chaldean.compound_meaning.name : ''})</strong> ➔ Single Digit: <strong>#${data.chaldean.expression.number}</strong></p>
@@ -746,7 +721,7 @@ function renderNumerologyCoreCards(data) {
 
             <div class="glass-panel" style="${!isChaldean ? 'border-color: var(--accent-cyan); box-shadow: 0 0 15px var(--cyan-glow);' : ''}">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <h4 style="color: var(--accent-indigo);">📐 Pythagorean System (Secondary Option)</h4>
+                    <h4 style="color: var(--accent-indigo);">Pythagorean System (Secondary Option)</h4>
                     ${!isChaldean ? '<span class="synastry-title-badge" style="font-size: 0.75rem;">Active System</span>' : ''}
                 </div>
                 <p style="margin: 0.5rem 0; color: var(--text-main);">Pythagorean Expression: <strong style="color: var(--accent-indigo); font-size: 1.1rem;">#${data.pythagorean.expression.number}</strong> (${data.pythagorean.expression.meaning.title})</p>
@@ -774,12 +749,12 @@ function renderNumerologyCoreCards(data) {
                             <span>${p.challenge_number}</span>
                         </div>
                     </div>
-                    <div class="pinnacle-theme">✨ ${p.interpretation.theme}</div>
+                    <div class="pinnacle-theme">${p.interpretation.theme}</div>
                     <p class="pinnacle-desc">${p.interpretation.desc}</p>
                     <p class="pinnacle-desc" style="color: var(--accent-indigo); margin-top: 0.4rem;">
                         <strong>Challenge Guidance:</strong> ${p.challenge_interpretation.desc}
                     </p>
-                    <small style="color: var(--accent-cyan); font-weight: 600; margin-top: 0.3rem;">🔍 Click card for complete strategy details</small>
+                    <small style="color: var(--accent-cyan); font-weight: 600; margin-top: 0.3rem;">Click card for complete strategy details</small>
                 </div>
             `;
         });
@@ -789,112 +764,11 @@ function renderNumerologyCoreCards(data) {
         bindPinnacleClickEvents(data.pinnacles);
     }
 
-    // 8. Render In-Depth Name Analysis & Spelling Correction Recommendations
-    const nameBadge = document.getElementById("name-harmony-badge");
-    const nameGrid = document.getElementById("name-spelling-grid");
-
-    if (nameGrid && data.name_spelling_analysis) {
-        const nData = data.name_spelling_analysis;
-        if (nameBadge) nameBadge.textContent = nData.current_harmony_status;
-
-        const chalMeaning = nData.current_chaldean_meaning || {};
-        const isEnemyAlert = nData.current_harmony_status.includes("🚨");
-
-        let nameHtml = `
-            <!-- Current Name Master Destiny Card -->
-            <div class="synastry-detail-card" style="border-color: ${isEnemyAlert ? 'var(--accent-red)' : 'var(--accent-cyan)'}; grid-column: 1 / -1; background: rgba(15, 23, 42, 0.95); box-shadow: 0 0 25px ${isEnemyAlert ? 'rgba(220, 38, 38, 0.2)' : 'rgba(56, 189, 248, 0.15)'};">
-                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.5rem; margin-bottom: 0.6rem;">
-                    <div>
-                        <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Current Full Name Analysis</span>
-                        <h4 style="margin: 0; color: var(--accent-cyan); font-family: var(--font-heading); font-size: 1.25rem;">"${nData.current_name}"</h4>
-                    </div>
-                    <span class="synastry-title-badge" style="font-size: 0.8rem; ${isEnemyAlert ? 'background: rgba(220, 38, 38, 0.2); color: #f87171; border-color: #f87171;' : ''}">
-                        ${nData.current_harmony_status}
-                    </span>
-                </div>
-
-                <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 0.6rem; font-size: 0.9rem;">
-                    <div>Chaldean Master Compound: <strong style="color: var(--accent-cyan); font-size: 1.1rem;">#${nData.current_chaldean_compound} (${chalMeaning.name || 'Compound'})</strong> ➔ Single Digit: <strong style="color: var(--accent-cyan);">#${nData.current_chaldean_expression}</strong></div>
-                    <div>Pythagorean Expression: <strong style="color: var(--accent-indigo); font-size: 1.1rem;">#${nData.current_expression}</strong></div>
-                </div>
-                <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; margin: 0.2rem 0;">
-                    <strong>Chaldean Vibration:</strong> ${chalMeaning.vibe || 'Sacred number energy.'}
-                </p>
-
-                <!-- Component Word Breakdown Table -->
-                <div style="margin-top: 0.8rem; overflow-x: auto;">
-                    <div style="font-size: 0.8rem; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase; margin-bottom: 0.3rem;">📖 Name Component Breakdown (First, Middle & Last Name)</div>
-                    <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: left;">
-                        <thead>
-                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);">
-                                <th style="padding: 0.3rem 0.5rem;">Component Word</th>
-                                <th style="padding: 0.3rem 0.5rem;">Pythagorean #</th>
-                                <th style="padding: 0.3rem 0.5rem;">Chaldean Compound</th>
-                                <th style="padding: 0.3rem 0.5rem;">Sacred Compound Meaning</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${(nData.components || []).map(c => `
-                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
-                                    <td style="padding: 0.4rem 0.5rem; font-weight: 700; color: var(--accent-cyan);">${c.component_word}</td>
-                                    <td style="padding: 0.4rem 0.5rem;">#${c.pythagorean_sum} ➔ <strong>#${c.pythagorean_single}</strong></td>
-                                    <td style="padding: 0.4rem 0.5rem; color: var(--accent-indigo);">#${c.chaldean_compound} ➔ <strong>#${c.chaldean_single}</strong></td>
-                                    <td style="padding: 0.4rem 0.5rem; color: var(--text-muted);"><strong>${c.chaldean_meaning.name}:</strong> ${c.chaldean_meaning.vibe}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        `;
-
-        // Render Recommended Royal Star Spelling Variations
-        (nData.recommended_variations || []).forEach(rec => {
-            nameHtml += `
-                <div class="synastry-detail-card" style="border-color: rgba(56, 189, 248, 0.3); background: rgba(15, 23, 42, 0.6);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                        <h5 style="color: var(--accent-cyan); font-family: var(--font-heading); font-size: 1.05rem; margin: 0;">"${rec.spelling}"</h5>
-                        <span class="synastry-title-badge" style="font-size: 0.75rem; padding: 0.2rem 0.6rem;">${rec.rating}</span>
-                    </div>
-                    <p style="font-size: 0.88rem; color: var(--text-main); margin: 0.3rem 0;">
-                        Chaldean Compound: <strong style="color: var(--accent-cyan);">#${rec.chaldean_compound} (${rec.chaldean_name || 'Royal Star'})</strong> &nbsp;•&nbsp; 
-                        Pythagorean Expression: <strong>#${rec.pythagorean_expression}</strong>
-                    </p>
-                    <p style="font-size: 0.83rem; color: var(--text-muted); line-height: 1.4; margin-top: 0.3rem;">${rec.reason}</p>
-                </div>
-            `;
-        });
-        nameGrid.innerHTML = nameHtml;
-    }
+    // 8. Name numerology and spelling (name-view.js)
+    if (data.name_spelling_analysis) renderNameAnalysis(data.name_spelling_analysis);
 
     // 9. Render 4-Mobile Number Numerology & Compatibility Inspector
-    const mobileGrid = document.getElementById("mobile-analysis-grid");
-
-    if (mobileGrid && data.mobile_analysis) {
-        let mobHtml = "";
-        data.mobile_analysis.mobile_analysis_list.forEach(mob => {
-            const isBest = data.mobile_analysis.best_recommended_mobile && data.mobile_analysis.best_recommended_mobile.mobile_number === mob.mobile_number;
-            mobHtml += `
-                <div class="synastry-detail-card" style="${isBest ? 'border-color: var(--accent-cyan); box-shadow: 0 0 20px var(--cyan-glow); background: rgba(56, 189, 248, 0.08);' : ''}">
-                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 0.4rem; margin-bottom: 0.5rem;">
-                        <div>
-                            <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Mobile #${mob.index}</span>
-                            <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); font-size: 1.15rem; margin: 0;">${mob.mobile_number}</h4>
-                        </div>
-                        ${isBest ? '<span class="synastry-title-badge" style="font-size: 0.75rem; padding: 0.2rem 0.6rem;">🏆 #1 Top Recommended</span>' : `<span style="font-size: 0.85rem; font-weight: 700; color: var(--accent-cyan);">${mob.compatibility_score}% Score</span>`}
-                    </div>
-                    <div style="font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.3rem;">
-                        Digit Sum: <strong>${mob.raw_sum}</strong> &nbsp;➔&nbsp; Total Single Digit: <strong style="color: var(--accent-cyan); font-size: 1.1rem;">#${mob.total_single_digit}</strong>
-                    </div>
-                    <p style="font-size: 0.85rem; color: var(--accent-indigo); font-weight: 600; margin: 0.2rem 0;">🪐 Ruling Planet: ${mob.ruling_planet}</p>
-                    <p style="font-size: 0.83rem; color: var(--text-muted); margin-top: 0.3rem;"><strong>Vibe:</strong> ${mob.vibe}</p>
-                    <p style="font-size: 0.83rem; color: var(--text-muted); margin-top: 0.2rem;"><strong>Best Suited For:</strong> ${mob.best_suited_for}</p>
-                    <p style="font-size: 0.83rem; color: var(--accent-cyan); font-weight: 600; margin-top: 0.4rem;">${mob.compatibility_label}</p>
-                </div>
-            `;
-        });
-        mobileGrid.innerHTML = mobHtml;
-    }
+    if (data.mobile_analysis) renderMobileAnalysis(data.mobile_analysis);
 }
 
 async function generateSynastryMatch() {
@@ -932,9 +806,9 @@ async function generateSynastryMatch() {
                         <span class="score-lbl">Synergy</span>
                     </div>
                 </div>
-                <div class="synastry-title-badge">${data.synergy_title || '🔥 High Cosmic Synergy'}</div>
+                <div class="synastry-title-badge">${data.synergy_title || 'High Cosmic Synergy'}</div>
                 <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.75rem;">
-                    <strong>${p1.name}</strong> (${p1.sun_sign} • ${p1.element} • LP ${p1.life_path}) &nbsp;⚡&nbsp; 
+                    <strong>${p1.name}</strong> (${p1.sun_sign} • ${p1.element} • LP ${p1.life_path}) &nbsp;&nbsp; 
                     <strong>${p2.name}</strong> (${p2.sun_sign} • ${p2.element} • LP ${p2.life_path})
                 </p>
 
@@ -942,7 +816,7 @@ async function generateSynastryMatch() {
                 <div class="pillars-grid" style="margin-top: 1.75rem;">
                     <div class="pillar-card">
                         <div class="pillar-header">
-                            <span>💖 Emotional & Romance</span>
+                            <span>Emotional & Romance</span>
                             <span class="pillar-score">${pillars.romantic_score}%</span>
                         </div>
                         <div class="pillar-track">
@@ -952,7 +826,7 @@ async function generateSynastryMatch() {
 
                     <div class="pillar-card">
                         <div class="pillar-header">
-                            <span>🔥 Passion & Energy</span>
+                            <span>Passion & Energy</span>
                             <span class="pillar-score">${pillars.passion_score}%</span>
                         </div>
                         <div class="pillar-track">
@@ -962,21 +836,21 @@ async function generateSynastryMatch() {
 
                     <div class="pillar-card">
                         <div class="pillar-header">
-                            <span>🧠 Intellect & Dialogue</span>
+                            <span>Intellect & Dialogue</span>
                             <span class="pillar-score">${pillars.communication_score}%</span>
                         </div>
                         <div class="pillar-track">
-                            <div class="pillar-fill" style="width: ${pillars.communication_score}%; background: linear-gradient(90deg, #38bdf8, #60a5fa);"></div>
+                            <div class="pillar-fill" style="width: ${pillars.communication_score}%; background: linear-gradient(90deg, #9d8ff8, #b7acfa);"></div>
                         </div>
                     </div>
 
                     <div class="pillar-card">
                         <div class="pillar-header">
-                            <span>🏡 Security & Foundation</span>
+                            <span>Security & Foundation</span>
                             <span class="pillar-score">${pillars.security_score}%</span>
                         </div>
                         <div class="pillar-track">
-                            <div class="pillar-fill" style="width: ${pillars.security_score}%; background: linear-gradient(90deg, #818cf8, #c084fc);"></div>
+                            <div class="pillar-fill" style="width: ${pillars.security_score}%; background: linear-gradient(90deg, #e0b978, #c084fc);"></div>
                         </div>
                     </div>
                 </div>
@@ -985,28 +859,28 @@ async function generateSynastryMatch() {
             <!-- In-Depth Synastry Details Grid -->
             <div class="synastry-details-grid">
                 <div class="synastry-detail-card">
-                    <h4>🌌 Elemental Chemistry (${data.elemental_harmony.score}%)</h4>
-                    <p style="color: var(--accent-cyan); font-weight: 600;">✨ ${data.elemental_harmony.theme || 'Elemental Connection'}</p>
+                    <h4>Elemental Chemistry (${data.elemental_harmony.score}%)</h4>
+                    <p style="color: var(--accent-cyan); font-weight: 600;">${data.elemental_harmony.theme || 'Elemental Connection'}</p>
                     <p>${data.elemental_harmony.analysis}</p>
                 </div>
 
                 <div class="synastry-detail-card">
-                    <h4>🔢 Life Path Numerology Synergy (${data.numerology_synergy.score}%)</h4>
-                    <p style="color: var(--accent-cyan); font-weight: 600;">✨ Life Path ${p1.life_path} & Life Path ${p2.life_path}</p>
+                    <h4>Life Path Numerology Synergy (${data.numerology_synergy.score}%)</h4>
+                    <p style="color: var(--accent-cyan); font-weight: 600;">Life Path ${p1.life_path} & Life Path ${p2.life_path}</p>
                     <p>${data.numerology_synergy.analysis}</p>
                 </div>
 
-                <div class="synastry-detail-card" style="border-color: rgba(56, 189, 248, 0.4);">
-                    <label style="color: var(--accent-cyan); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">🚀 Key Relationship Strengths</label>
+                <div class="synastry-detail-card" style="border-color: rgba(139, 124, 246, 0.4);">
+                    <label style="color: var(--accent-cyan); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Key Relationship Strengths</label>
                     <ul>
-                        ${(data.strengths || ['Strong mutual attraction and respect', 'Shared vision for personal growth']).map(s => `<li><span>✨</span> ${s}</li>`).join('')}
+                        ${(data.strengths || ['Strong mutual attraction and respect', 'Shared vision for personal growth']).map(s => `<li><span></span> ${s}</li>`).join('')}
                     </ul>
                 </div>
 
-                <div class="synastry-detail-card" style="border-color: rgba(129, 140, 248, 0.4);">
-                    <label style="color: var(--accent-indigo); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">⚠️ Potential Friction Points</label>
+                <div class="synastry-detail-card" style="border-color: rgba(224, 185, 120, 0.4);">
+                    <label style="color: var(--accent-indigo); font-size: 0.75rem; text-transform: uppercase; font-weight: 700;">Potential Friction Points</label>
                     <ul>
-                        ${(data.friction_points || ['Practice patience during communication', 'Maintain individual independence']).map(f => `<li><span>⚡</span> ${f}</li>`).join('')}
+                        ${(data.friction_points || ['Practice patience during communication', 'Maintain individual independence']).map(f => `<li><span></span> ${f}</li>`).join('')}
                     </ul>
                 </div>
             </div>
@@ -1014,10 +888,10 @@ async function generateSynastryMatch() {
             <!-- Inter-Chart Astrological Aspects -->
             ${data.astrological_aspects ? `
             <div class="glass-panel" style="border-color: var(--border-color); padding: 1.5rem; margin-top: 1rem;">
-                <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); margin-bottom: 1rem;">🔮 Inter-Chart Astrological Synastry Aspects</h4>
+                <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); margin-bottom: 1rem;">Inter-Chart Astrological Synastry Aspects</h4>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
                     ${data.astrological_aspects.map(a => `
-                        <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
+                        <div style="background: rgba(20, 24, 33, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
                             <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">${a.type}</label>
                             <h5 style="font-size: 0.95rem; color: var(--text-main); font-family: var(--font-heading); margin-bottom: 0.3rem;">${a.aspect}</h5>
                             <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">${a.analysis}</p>
@@ -1029,10 +903,10 @@ async function generateSynastryMatch() {
 
             <!-- Business & Commercial Partnership Section -->
             ${data.business_partnership ? `
-            <div class="glass-panel" style="border-color: var(--border-highlight); padding: 1.75rem; background: rgba(15, 23, 42, 0.9); margin-top: 1rem;">
+            <div class="glass-panel" style="border-color: var(--border-highlight); padding: 1.75rem; background: rgba(20, 24, 33, 0.9); margin-top: 1rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 1rem; margin-bottom: 1.25rem;">
                     <div>
-                        <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); font-size: 1.25rem;">💼 Business & Commercial Partnership Analysis</h4>
+                        <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); font-size: 1.25rem;">Business & Commercial Partnership Analysis</h4>
                         <span style="font-size: 0.85rem; color: var(--text-muted);">Financial Trust, Executive Synergy & Commercial Success Potential</span>
                     </div>
                     <div style="text-align: right;">
@@ -1045,7 +919,7 @@ async function generateSynastryMatch() {
                 <div class="pillars-grid" style="margin-bottom: 1.5rem;">
                     <div class="pillar-card">
                         <div class="pillar-header">
-                            <span>💰 Wealth & Finance</span>
+                            <span>Wealth & Finance</span>
                             <span class="pillar-score">${data.business_partnership.pillars.financial_management}%</span>
                         </div>
                         <div class="pillar-track">
@@ -1055,7 +929,7 @@ async function generateSynastryMatch() {
 
                     <div class="pillar-card">
                         <div class="pillar-header">
-                            <span>🚀 Executive Drive</span>
+                            <span>Executive Drive</span>
                             <span class="pillar-score">${data.business_partnership.pillars.executive_leadership}%</span>
                         </div>
                         <div class="pillar-track">
@@ -1065,46 +939,46 @@ async function generateSynastryMatch() {
 
                     <div class="pillar-card">
                         <div class="pillar-header">
-                            <span>🧠 Strategy & Innovation</span>
+                            <span>Strategy & Innovation</span>
                             <span class="pillar-score">${data.business_partnership.pillars.innovation_strategy}%</span>
                         </div>
                         <div class="pillar-track">
-                            <div class="pillar-fill" style="width: ${data.business_partnership.pillars.innovation_strategy}%; background: linear-gradient(90deg, #38bdf8, #60a5fa);"></div>
+                            <div class="pillar-fill" style="width: ${data.business_partnership.pillars.innovation_strategy}%; background: linear-gradient(90deg, #9d8ff8, #b7acfa);"></div>
                         </div>
                     </div>
 
                     <div class="pillar-card">
                         <div class="pillar-header">
-                            <span>🤝 Contract Security</span>
+                            <span>Contract Security</span>
                             <span class="pillar-score">${data.business_partnership.pillars.trust_security}%</span>
                         </div>
                         <div class="pillar-track">
-                            <div class="pillar-fill" style="width: ${data.business_partnership.pillars.trust_security}%; background: linear-gradient(90deg, #818cf8, #c084fc);"></div>
+                            <div class="pillar-fill" style="width: ${data.business_partnership.pillars.trust_security}%; background: linear-gradient(90deg, #e0b978, #c084fc);"></div>
                         </div>
                     </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
-                    <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
-                        <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">🏢 Recommended High-Growth Industries</label>
+                    <div style="background: rgba(20, 24, 33, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
+                        <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">Recommended High-Growth Industries</label>
                         <p style="font-size: 0.88rem; color: var(--text-main); font-weight: 600;">${data.business_partnership.recommended_industries.join(" • ")}</p>
                     </div>
-                    <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: 12px; padding: 1rem;">
-                        <label style="font-size: 0.75rem; color: #f87171; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">⚠️ Financial Pitfall Warning</label>
+                    <div style="background: rgba(20, 24, 33, 0.7); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: 12px; padding: 1rem;">
+                        <label style="font-size: 0.75rem; color: #f87171; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">Financial Pitfall Warning</label>
                         <p style="font-size: 0.85rem; color: var(--text-muted);">${data.business_partnership.financial_pitfall_warning}</p>
                     </div>
                 </div>
 
-                <div style="background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
-                    <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">🎯 Executive Partnership Strategy</label>
+                <div style="background: rgba(30, 35, 47, 0.6); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
+                    <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">Executive Partnership Strategy</label>
                     <p style="font-size: 0.9rem; color: var(--text-main); line-height: 1.5;">${data.business_partnership.business_advice}</p>
                 </div>
             </div>
             ` : ''}
 
             <!-- Actionable Relationship Guidance Card -->
-            <div class="glass-panel" style="border-color: var(--border-highlight); padding: 1.5rem; background: rgba(15, 23, 42, 0.85); margin-top: 1rem;">
-                <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); margin-bottom: 0.5rem;">🎯 Actionable Relationship Growth Guidance</h4>
+            <div class="glass-panel" style="border-color: var(--border-highlight); padding: 1.5rem; background: rgba(20, 24, 33, 0.85); margin-top: 1rem;">
+                <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); margin-bottom: 0.5rem;">Actionable Relationship Growth Guidance</h4>
                 <p style="font-size: 0.95rem; color: var(--text-main); line-height: 1.6;">${data.actionable_advice || 'Focus on open dialogue, mutual appreciation, and supporting each other\'s long-term dreams.'}</p>
             </div>
         `;
@@ -1298,7 +1172,7 @@ function renderOfflineFallback(payload) {
             current_chaldean_expression: chaldeanExprSingle,
             current_chaldean_meaning: { name: `Compound #${chaldeanSum}`, vibe: `Vibration of #${chaldeanSum}` },
             components: [{ component_word: full_name, pythagorean_sum: pythagoreanSum, pythagorean_single: pythagoreanExprSingle, chaldean_compound: chaldeanSum, chaldean_single: chaldeanExprSingle, chaldean_meaning: { name: `Compound #${chaldeanSum}`, vibe: "Active vibration" } }],
-            recommended_variations: [{ spelling: `${full_name}`, chaldean_compound: chaldeanSum, chaldean_expression: chaldeanExprSingle, pythagorean_expression: pythagoreanExprSingle, chaldean_name: `Compound #${chaldeanSum}`, rating: `🏆 98% Synchronized (#${chaldeanSum})`, reason: `Compound #${chaldeanSum} is in harmony with Driver #${driverNum}.` }]
+            recommended_variations: [{ spelling: `${full_name}`, chaldean_compound: chaldeanSum, chaldean_expression: chaldeanExprSingle, pythagorean_expression: pythagoreanExprSingle, chaldean_name: `Compound #${chaldeanSum}`, rating: `98% Synchronized (#${chaldeanSum})`, reason: `Compound #${chaldeanSum} is in harmony with Driver #${driverNum}.` }]
         }
     };
 
@@ -1372,7 +1246,7 @@ function bindCellClickEvents(loshuGridData) {
 
                 <div class="modal-detail-row">
                     <label>Core Archetype & Life Focus</label>
-                    <p style="color: var(--accent-cyan); font-weight: 600;">✨ ${cellInfo.archetype}</p>
+                    <p style="color: var(--accent-cyan); font-weight: 600;">${cellInfo.archetype}</p>
                 </div>
 
                 <div class="modal-detail-row">
@@ -1385,33 +1259,33 @@ function bindCellClickEvents(loshuGridData) {
                     <p>${cellInfo.personality_impact || implication}</p>
                 </div>
 
-                <div class="modal-detail-row" style="border-color: rgba(56, 189, 248, 0.3);">
-                    <label style="color: var(--accent-cyan);">💼 Career, Leadership & Wealth Dynamics</label>
+                <div class="modal-detail-row" style="border-color: rgba(139, 124, 246, 0.3);">
+                    <label style="color: var(--accent-cyan);">Career, Leadership & Wealth Dynamics</label>
                     <p>${cellInfo.career_and_wealth || ''}</p>
                 </div>
 
-                <div class="modal-detail-row" style="border-color: rgba(56, 189, 248, 0.3);">
-                    <label style="color: var(--accent-cyan);">💖 Relationships & Emotional Bonding</label>
+                <div class="modal-detail-row" style="border-color: rgba(139, 124, 246, 0.3);">
+                    <label style="color: var(--accent-cyan);">Relationships & Emotional Bonding</label>
                     <p>${cellInfo.relationship_dynamics || ''}</p>
                 </div>
 
                 <div class="modal-detail-row">
-                    <label>🌿 Health & Body Vitality Areas</label>
+                    <label>Health & Body Vitality Areas</label>
                     <p>${cellInfo.health_and_vitality || ''}</p>
                 </div>
 
-                <div class="modal-detail-row" style="border-color: rgba(129, 140, 248, 0.4);">
-                    <label style="color: var(--accent-indigo);">📊 Full Frequency Spectrum Breakdown</label>
+                <div class="modal-detail-row" style="border-color: rgba(224, 185, 120, 0.4);">
+                    <label style="color: var(--accent-indigo);">Full Frequency Spectrum Breakdown</label>
                     <div style="font-size: 0.88rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.3rem;">
-                        <p style="${count === 0 ? 'color: #38bdf8; font-weight: 700;' : ''}">${freqs[0] || ''}</p>
-                        <p style="${count === 1 ? 'color: #38bdf8; font-weight: 700;' : ''}">${freqs[1] || ''}</p>
-                        <p style="${count === 2 ? 'color: #38bdf8; font-weight: 700;' : ''}">${freqs[2] || ''}</p>
-                        <p style="${count >= 3 ? 'color: #38bdf8; font-weight: 700;' : ''}">${freqs[3] || freqs[4] || ''}</p>
+                        <p style="${count === 0 ? 'color: #9d8ff8; font-weight: 700;' : ''}">${freqs[0] || ''}</p>
+                        <p style="${count === 1 ? 'color: #9d8ff8; font-weight: 700;' : ''}">${freqs[1] || ''}</p>
+                        <p style="${count === 2 ? 'color: #9d8ff8; font-weight: 700;' : ''}">${freqs[2] || ''}</p>
+                        <p style="${count >= 3 ? 'color: #9d8ff8; font-weight: 700;' : ''}">${freqs[3] || freqs[4] || ''}</p>
                     </div>
                 </div>
 
-                <div class="modal-detail-row" style="border-color: rgba(56, 189, 248, 0.5); background: rgba(30, 41, 59, 0.7);">
-                    <label style="color: var(--accent-cyan);">💎 Complete Feng Shui & Gemstone Remedy Suite</label>
+                <div class="modal-detail-row" style="border-color: rgba(139, 124, 246, 0.5); background: rgba(30, 35, 47, 0.7);">
+                    <label style="color: var(--accent-cyan);">Complete Feng Shui & Gemstone Remedy Suite</label>
                     <p><strong>Crystals & Wearing Colors:</strong> ${remedySuite.gemstone_and_color || ''}</p>
                     <p style="margin-top: 0.4rem;"><strong>Feng Shui / Vastu Zone Item:</strong> ${remedySuite.fengshui_placement || ''}</p>
                     <p style="margin-top: 0.4rem; color: var(--accent-cyan); font-style: italic;"><strong>Daily Affirmation:</strong> ${remedySuite.daily_affirmation || ''}</p>
@@ -1455,28 +1329,28 @@ function bindPinnacleClickEvents(pinnaclesData) {
                 <div class="modal-detail-row">
                     <label>Pinnacle & Challenge Numbers</label>
                     <p style="font-size: 1.15rem; color: var(--accent-cyan); font-weight: 700;">
-                        Pinnacle Peak Number: <span style="color:#38bdf8;">#${p.number}</span> &nbsp;|&nbsp; 
-                        Challenge Number: <span style="color:#818cf8;">#${p.challenge_number}</span>
+                        Pinnacle Peak Number: <span style="color:#9d8ff8;">#${p.number}</span> &nbsp;|&nbsp; 
+                        Challenge Number: <span style="color:#e0b978;">#${p.challenge_number}</span>
                     </p>
                 </div>
                 <div class="modal-detail-row">
                     <label>Pinnacle Core Theme & Energy Focus</label>
-                    <p><strong>✨ ${pInterp.theme}</strong> — ${pInterp.desc}</p>
+                    <p><strong>${pInterp.theme}</strong> — ${pInterp.desc}</p>
                 </div>
-                <div class="modal-detail-row" style="border-color: rgba(56, 189, 248, 0.3);">
-                    <label style="color: var(--accent-cyan);">🚀 Key Growth & Career Opportunities</label>
+                <div class="modal-detail-row" style="border-color: rgba(139, 124, 246, 0.3);">
+                    <label style="color: var(--accent-cyan);">Key Growth & Career Opportunities</label>
                     <p>${pInterp.opportunities || 'Career expansion, leadership, and personal development.'}</p>
                 </div>
-                <div class="modal-detail-row" style="border-color: rgba(56, 189, 248, 0.3);">
-                    <label style="color: var(--accent-cyan);">🎯 Action Plan for Success</label>
+                <div class="modal-detail-row" style="border-color: rgba(139, 124, 246, 0.3);">
+                    <label style="color: var(--accent-cyan);">Action Plan for Success</label>
                     <p>${pInterp.action_plan || 'Take initiative and focus on your goals during this period.'}</p>
                 </div>
-                <div class="modal-detail-row" style="border-color: rgba(129, 140, 248, 0.3);">
-                    <label style="color: var(--accent-indigo);">⚠️ Core Life Challenge & Growth Hurdle</label>
+                <div class="modal-detail-row" style="border-color: rgba(224, 185, 120, 0.3);">
+                    <label style="color: var(--accent-indigo);">Core Life Challenge & Growth Hurdle</label>
                     <p><strong>${cInterp.theme}</strong> — ${cInterp.desc}</p>
                 </div>
-                <div class="modal-detail-row" style="border-color: rgba(129, 140, 248, 0.3);">
-                    <label style="color: var(--accent-indigo);">💪 Strategy to Overcome Challenge</label>
+                <div class="modal-detail-row" style="border-color: rgba(224, 185, 120, 0.3);">
+                    <label style="color: var(--accent-indigo);">Strategy to Overcome Challenge</label>
                     <p>${cInterp.overcoming_strategy || 'Practice patience, self-discipline, and inner emotional balance.'}</p>
                 </div>
             `;
@@ -1506,7 +1380,7 @@ function updateCareerUI(data) {
         let secHtml = "";
         data.top_recommended_sectors.forEach(sec => {
             secHtml += `
-                <div class="synastry-detail-card" style="border-color: rgba(56, 189, 248, 0.4);">
+                <div class="synastry-detail-card" style="border-color: rgba(139, 124, 246, 0.4);">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.4rem; margin-bottom: 0.5rem;">
                         <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); font-size: 1.15rem; margin: 0;">${sec.sector_name}</h4>
                         <span class="synastry-title-badge" style="font-size: 0.8rem; padding: 0.2rem 0.65rem;">${sec.match_percentage}% Match</span>
@@ -1537,20 +1411,20 @@ function updateCareerUI(data) {
     if (remediesBox && data.career_elevation_remedies) {
         const r = data.career_elevation_remedies;
         remediesBox.innerHTML = `
-            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
-                <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">🎨 Power Colors for Career Success</label>
+            <div style="background: rgba(20, 24, 33, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
+                <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">Power Colors for Career Success</label>
                 <p style="font-size: 0.88rem; color: var(--text-main); font-weight: 600;">${r.career_colors}</p>
             </div>
-            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
-                <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">🧩 Office Desk Feng Shui Placement</label>
+            <div style="background: rgba(20, 24, 33, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
+                <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">Office Desk Feng Shui Placement</label>
                 <p style="font-size: 0.85rem; color: var(--text-muted);">${r.office_fengshui}</p>
             </div>
-            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
-                <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">📅 Power Days for Business Launches</label>
+            <div style="background: rgba(20, 24, 33, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem;">
+                <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">Power Days for Business Launches</label>
                 <p style="font-size: 0.88rem; color: var(--text-main); font-weight: 600;">${r.power_days}</p>
             </div>
-            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; grid-column: 1 / -1;">
-                <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">🌟 Daily Career Elevation Affirmation</label>
+            <div style="background: rgba(20, 24, 33, 0.7); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; grid-column: 1 / -1;">
+                <label style="font-size: 0.75rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 0.3rem;">Daily Career Elevation Affirmation</label>
                 <p style="font-size: 0.9rem; color: var(--accent-cyan); font-style: italic;">${r.career_affirmation}</p>
             </div>
         `;

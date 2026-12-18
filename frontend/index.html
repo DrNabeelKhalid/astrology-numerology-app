@@ -10,29 +10,49 @@
     <link rel="apple-touch-icon" href="favicon.png?v=3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=4.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=8">
     <!-- html2pdf.js Library for Client-Side PDF Generation -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="site.css?v=4">
 </head>
 <body>
     <!-- Ambient Background Starfield & Nebula -->
     <div class="stars-bg"></div>
     <div class="nebula-bg"></div>
 
+    <header class="site-nav">
+        <div class="wrap">
+            <a class="brand" href="#top"><span class="logo-icon">A</span><span class="brand-name">AstraNumerics</span></a>
+            <nav aria-label="Main">
+                <a href="#calculator">Calculator</a>
+                <a href="#report">Your report</a>
+                <a href="#features">Features</a>
+                <a href="#how">How it works</a>
+            </nav>
+            <a class="nav-cta" href="#calculator">Get started</a>
+        </div>
+    </header>
+
     <div class="app-container">
         <!-- Header & Branding -->
-        <header class="main-header">
-            <div class="brand-logo">
-                <span class="logo-icon">✨</span>
-                <h1>AstraNumerics</h1>
+        <div class="hero-band" id="top">
+            <div class="hero-copy">
+                <span class="kicker">Astrology &amp; numerology</span>
+                <h1>Your birth chart and numbers, <em>clearly explained.</em></h1>
+                <p>One set of birth details gives you a natal chart, numerology profile, career guidance, compatibility and timing forecasts.</p>
+                <div class="hero-actions"><a class="btn-primary" href="#calculator">Create my report</a><a class="btn-ghost" href="#features">See what is inside</a></div>
             </div>
-            <p class="tagline">High-Precision Astronomical Ephemeris & Sacred Numerology Engine</p>
-        </header>
+            <svg class="orbit" viewBox="0 0 400 400" aria-hidden="true">
+                <circle cx="200" cy="200" r="192"/><circle cx="200" cy="200" r="152"/><circle cx="200" cy="200" r="96"/><circle cx="200" cy="200" r="44" class="core"/>
+                <path d="M200 104 283 248 117 248Z"/><path d="M200 296 117 152 283 152Z"/>
+                <g text-anchor="middle"><text x="372.0" y="206.0">♈︎</text><text x="349.0" y="292.0">♉︎</text><text x="286.0" y="355.0">♊︎</text><text x="200.0" y="378.0">♋︎</text><text x="114.0" y="355.0">♌︎</text><text x="51.0" y="292.0">♍︎</text><text x="28.0" y="206.0">♎︎</text><text x="51.0" y="120.0">♏︎</text><text x="114.0" y="57.0">♐︎</text><text x="200.0" y="34.0">♑︎</text><text x="286.0" y="57.0">♒︎</text><text x="349.0" y="120.0">♓︎</text></g>
+            </svg>
+        </div>
 
         <!-- Input Form Panel -->
-        <section class="glass-panel profile-form-section">
-            <h2 class="section-title">🔮 Enter Birth Details</h2>
+        <section class="glass-panel profile-form-section" id="calculator">
+            <h2 class="section-title">Enter Birth Details</h2>
             <form id="profile-form" class="profile-grid">
                 <div class="form-group">
                     <label for="full_name">Full Birth Name</label>
@@ -61,7 +81,7 @@
                     <label for="city_search">Birth Location (City Search or GPS)</label>
                     <div class="location-input-wrapper">
                         <input type="text" id="city_search" value="New York, USA" placeholder="Type city name (e.g. Paris, Dubai, Mumbai)..." autocomplete="off">
-                        <button type="button" id="btn-geo" class="geo-btn" title="Use My Current GPS Location">📍 GPS</button>
+                        <button type="button" id="btn-geo" class="geo-btn" title="Use My Current GPS Location">GPS</button>
                     </div>
                     <div id="city-suggestions" class="city-suggestions-dropdown"></div>
                     <input type="hidden" id="latitude_val" value="40.7128">
@@ -72,15 +92,16 @@
                 <div class="form-group submit-btn-group" style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 0.75rem;">
                     <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
                         <button type="submit" id="btn-generate" class="glow-btn">
-                            <span>✨ Generate Cosmic Blueprint</span>
+                            <span>Generate Cosmic Blueprint</span>
                         </button>
-                        <button type="button" id="btn-download-pdf" class="glow-btn" disabled style="background: linear-gradient(135deg, #0284c7, #38bdf8); border-color: #38bdf8; opacity: 0.45; cursor: not-allowed;" title="Complete all 3 steps below to unlock PDF generation.">
-                            <span id="pdf-btn-text">🔒 Download PDF Report (0/3 Steps)</span>
+                        <button type="button" id="btn-download-pdf" class="glow-btn" disabled style="background: linear-gradient(135deg, #6d5ce7, #9d8ff8); border-color: #9d8ff8; opacity: 0.45; cursor: not-allowed;" title="Complete all 3 steps below to unlock PDF generation.">
+                            <span id="pdf-btn-text">Download PDF Report (0/3 Steps)</span>
                         </button>
+<label style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.85rem;color:var(--text-muted);cursor:pointer;"><input type="checkbox" id="pdf-light"> Print-friendly (light) PDF</label>
                     </div>
 
                     <!-- PDF Report Activation Checklist -->
-                    <div id="pdf-unlock-checklist" style="display: flex; gap: 1rem; flex-wrap: wrap; background: rgba(15, 23, 42, 0.6); padding: 0.6rem 1rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.8rem; color: var(--text-muted);">
+                    <div id="pdf-unlock-checklist" style="display: flex; gap: 1rem; flex-wrap: wrap; background: rgba(20, 24, 33, 0.6); padding: 0.6rem 1rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.8rem; color: var(--text-muted);">
                         <span id="chk-profile">⚪ Step 1: Birth Profile Computed</span>
                         <span id="chk-mobile">⚪ Step 2: Mobile Numbers Analyzed</span>
                         <span id="chk-synastry">⚪ Step 3: Tab 5 Synastry Match Computed</span>
@@ -90,136 +111,60 @@
         </section>
 
         <!-- Main Workspace Tabs -->
-        <main class="workspace-section">
-            <nav class="tab-navigation">
-                <button class="tab-btn active" data-tab="astrology-tab">🌌 Natal Chart Wheel</button>
-                <button class="tab-btn" data-tab="numerology-tab">🔢 Sacred Numerology</button>
-                <button class="tab-btn" data-tab="career-tab">💼 Profession Predictions</button>
-                <button class="tab-btn" data-tab="pinnacles-tab">🏔️ Pinnacles & Life Cycles</button>
-                <button class="tab-btn" data-tab="synastry-tab">💖 Synastry Matcher</button>
-                <button class="tab-btn" data-tab="horoscope-tab">🌟 Daily Forecast</button>
+        <main class="workspace-section" id="report">
+            <div class="section-head"><span class="kicker">Your report</span><h2>Explore your results</h2></div>
+            <div class="workspace-shell">
+            <nav class="tab-navigation" aria-label="Report sections">
+                <button class="tab-btn active" data-tab="astrology-tab"><i aria-hidden="true">☉︎</i>Natal Chart</button>
+                <button class="tab-btn" data-tab="numerology-tab"><i aria-hidden="true">№︎</i>Numerology</button>
+                <button class="tab-btn" data-tab="career-tab"><i aria-hidden="true">◆︎</i>Career</button>
+                <button class="tab-btn" data-tab="pinnacles-tab"><i aria-hidden="true">▲︎</i>Life Cycles</button>
+                <button class="tab-btn" data-tab="synastry-tab"><i aria-hidden="true">♡︎</i>Compatibility</button>
+                <button class="tab-btn" data-tab="horoscope-tab"><i aria-hidden="true">☼︎</i>Daily Forecast</button>
+                <button class="tab-btn" data-tab="insights-tab"><i aria-hidden="true">↻︎</i>Timing &amp; Transits</button>
             </nav>
+            <div class="workspace-content">
 
             <!-- TAB 1: ASTROLOGY NATAL WHEEL -->
             <section id="astrology-tab" class="tab-content active">
+                <div id="astro-big-three" class="big-three"></div>
+                <div id="astro-signature" class="signature glass-panel"></div>
+
                 <div class="astrology-layout">
-                    <!-- Left: Interactive SVG Wheel -->
                     <div class="glass-panel natal-wheel-card">
                         <div class="wheel-header">
-                            <h3>Interactive 360° Natal Wheel</h3>
+                            <h3>Natal Wheel</h3>
                             <span class="badge" id="chart-badge">Whole Sign System</span>
                         </div>
                         <div id="svg-wheel-container" class="svg-container">
                             <div class="placeholder-msg">Submit birth details above to render your natal wheel</div>
                         </div>
+                        <p class="wheel-hint">Select any planet, sign or line for its meaning.</p>
                     </div>
-
-                    <!-- Right: Key Placements & Aspects -->
-                    <div class="astrology-details-column">
-                        <div class="glass-panel trio-card">
-                            <h3>Big Three Placements</h3>
-                            <div class="trio-grid">
-                                <div class="trio-item">
-                                    <span class="trio-icon">☉</span>
-                                    <div class="trio-info">
-                                        <label>Sun Sign</label>
-                                        <span id="sun-sign-val" class="trio-value">--</span>
-                                    </div>
-                                </div>
-                                <div class="trio-item">
-                                    <span class="trio-icon">☽</span>
-                                    <div class="trio-info">
-                                        <label>Moon Sign</label>
-                                        <span id="moon-sign-val" class="trio-value">--</span>
-                                    </div>
-                                </div>
-                                <div class="trio-item">
-                                    <span class="trio-icon">ASC</span>
-                                    <div class="trio-info">
-                                        <label>Rising (ASC)</label>
-                                        <span id="asc-sign-val" class="trio-value">--</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="glass-panel elements-card">
-                            <h3>Elemental & Modality Balance</h3>
-                            <div class="balance-grid" id="elements-grid">
-                                <!-- Dynamic Element Bars -->
-                            </div>
-                            <div class="balance-grid" id="modalities-grid" style="margin-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 0.75rem;">
-                                <!-- Dynamic Modality Bars -->
-                            </div>
-                        </div>
-
-                        <div class="glass-panel planets-table-card">
-                            <h3>Planetary Longitudes & House Placements</h3>
-                            <div class="table-scroll">
-                                <table class="cosmic-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Body</th>
-                                            <th>Sign</th>
-                                            <th>Position</th>
-                                            <th>House</th>
-                                            <th>Element</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="planets-table-body">
-                                        <tr><td colspan="5" class="text-center">No data generated yet</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                    <div class="glass-panel balance-card">
+                        <h3>Elements</h3>
+                        <div id="elements-grid"></div>
+                        <h3>Modes</h3>
+                        <div id="modalities-grid"></div>
                     </div>
                 </div>
 
-                <!-- Exhaustive 12 Astrological Houses Analysis Table -->
-                <div class="glass-panel" style="margin-top: 1.5rem;">
-                    <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem; margin-bottom: 1rem;">
-                        <h3 style="color: var(--accent-cyan); font-family: var(--font-heading);">🏠 Complete 12 Astrological Houses & Life Domains Analysis</h3>
-                        <p class="tagline">Explore your 12 life houses, sign cusps, resident planets, and core life domains. Click any row for in-depth analysis.</p>
+                <div class="glass-panel astro-details">
+                    <div class="segmented">
+                        <button type="button" class="active" data-astro-view="view-planets">Planets</button>
+                        <button type="button" data-astro-view="view-houses">Houses</button>
+                        <button type="button" data-astro-view="view-aspects">Aspects</button>
                     </div>
-                    <div class="table-scroll">
-                        <table class="cosmic-table">
-                            <thead>
-                                <tr>
-                                    <th>House</th>
-                                    <th>Zodiac Cusp</th>
-                                    <th>House Name & Domain</th>
-                                    <th>Resident Planets</th>
-                                    <th>Key Life Influence</th>
-                                </tr>
-                            </thead>
-                            <tbody id="houses-table-body">
-                                <tr><td colspan="5" class="text-center">No house data generated yet</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Exhaustive Inter-Planetary Aspects Table -->
-                <div class="glass-panel" style="margin-top: 1.5rem;">
-                    <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem; margin-bottom: 1rem;">
-                        <h3 style="color: var(--accent-cyan); font-family: var(--font-heading);">⚡ Major Inter-Planetary Aspects & Cosmic Conversations</h3>
-                        <p class="tagline">Inter-planetary angles shaping your talent, drive, internal harmony, and growth challenges.</p>
-                    </div>
-                    <div class="table-scroll">
-                        <table class="cosmic-table">
-                            <thead>
-                                <tr>
-                                    <th>Planetary Pair</th>
-                                    <th>Aspect Type</th>
-                                    <th>Exact Angle (Orb)</th>
-                                    <th>Nature</th>
-                                    <th>Cosmic Guidance</th>
-                                </tr>
-                            </thead>
-                            <tbody id="aspects-table-body">
-                                <tr><td colspan="5" class="text-center">No aspect data generated yet</td></tr>
-                            </tbody>
-                        </table>
+                    <div id="view-planets" class="astro-panel"><div id="astro-planets" class="placements"></div></div>
+                    <div id="view-houses" class="astro-panel" hidden><div id="astro-houses" class="houses"></div></div>
+                    <div id="view-aspects" class="astro-panel" hidden>
+                        <div class="segmented small">
+                            <button type="button" class="active" data-aspect-filter="all">All</button>
+                            <button type="button" data-aspect-filter="soft">Flowing</button>
+                            <button type="button" data-aspect-filter="hard">Tense</button>
+                            <button type="button" data-aspect-filter="neutral">Fused</button>
+                        </div>
+                        <div id="astro-aspects" class="aspects"></div>
                     </div>
                 </div>
             </section>
@@ -230,7 +175,7 @@
                     <!-- Lo Shu Grid Sacred 3x3 Matrix -->
                     <div class="glass-panel loshu-container">
                         <div class="loshu-header">
-                            <h3>☯️ Sacred Lo Shu Grid (3x3 Energy Matrix)</h3>
+                            <h3>Sacred Lo Shu Grid (3x3 Energy Matrix)</h3>
                             <div class="driver-conductor-badges">
                                 <span class="badge driver-badge">Driver (Psychic): <strong id="driver-num-val">--</strong></span>
                                 <span class="badge conductor-badge">Conductor (Destiny): <strong id="conductor-num-val">--</strong></span>
@@ -260,7 +205,7 @@
 
                         <!-- Missing Numbers & Remedies -->
                         <div class="missing-remedies-section">
-                            <h4>💡 Missing Number Elemental Remedies</h4>
+                            <h4>Missing Number Elemental Remedies</h4>
                             <div id="missing-remedies-grid" class="remedies-grid">
                                 <!-- Dynamic Missing Number Remedies -->
                             </div>
@@ -269,13 +214,13 @@
 
                     <!-- Core Numbers Overview Header & System Switcher -->
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
-                        <h3 style="color: var(--accent-cyan); font-family: var(--font-heading); margin: 0;">🔯 Core Name & Destiny Numbers Overview</h3>
-                        <div class="system-toggle-group" style="display: flex; gap: 0.5rem; background: rgba(15, 23, 42, 0.8); padding: 0.25rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+                        <h3 style="color: var(--accent-cyan); font-family: var(--font-heading); margin: 0;">Core Name & Destiny Numbers Overview</h3>
+                        <div class="system-toggle-group" style="display: flex; gap: 0.5rem; background: rgba(20, 24, 33, 0.8); padding: 0.25rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
                             <button type="button" id="btn-sys-chaldean" class="tab-btn active" style="padding: 0.4rem 0.85rem; font-size: 0.85rem;" onclick="switchNumerologySystem('chaldean')">
-                                🔯 Chaldean Method (Primary)
+                                Chaldean Method (Primary)
                             </button>
                             <button type="button" id="btn-sys-pythagorean" class="tab-btn" style="padding: 0.4rem 0.85rem; font-size: 0.85rem;" onclick="switchNumerologySystem('pythagorean')">
-                                📐 Pythagorean Method
+                                Pythagorean Method
                             </button>
                         </div>
                     </div>
@@ -297,21 +242,21 @@
                     <div class="glass-panel name-spelling-section" style="margin-top: 1.5rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem; margin-bottom: 1rem;">
                             <div>
-                                <h3 style="color: var(--accent-cyan); font-family: var(--font-heading);">✍️ Name Numerology & Spelling Correction Recommendations</h3>
-                                <p class="tagline">Detailed analysis of name vibration and recommended spelling modifications for wealth & career harmony.</p>
+                                <h3 style="color: var(--accent-cyan); font-family: var(--font-heading);">Name numerology and spelling</h3>
+                                <p class="tagline">How your name adds up, how it fits your birth numbers, and spellings that score higher.</p>
                             </div>
-                            <span id="name-harmony-badge" class="synastry-title-badge" style="font-size: 0.85rem; padding: 0.25rem 0.75rem;">🌟 Name Harmony</span>
+                            <span id="name-harmony-badge" class="synastry-title-badge" style="font-size: 0.85rem; padding: 0.25rem 0.75rem;">Name Harmony</span>
                         </div>
                         <div id="name-spelling-grid" class="synastry-details-grid">
                             <!-- Dynamic Recommended Name Variations -->
                         </div>
                     </div>
 
-                    <!-- 📱 4-Mobile Number Numerology & Compatibility Inspector -->
+                    <!-- 4-Mobile Number Numerology & Compatibility Inspector -->
                     <div class="glass-panel mobile-inspector-section" style="margin-top: 1.5rem;">
                         <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
-                            <h3 style="color: var(--accent-cyan); font-family: var(--font-heading);">📱 4-Mobile Number Numerology & Compatibility Inspector</h3>
-                            <p class="tagline">Analyze up to 4 mobile numbers simultaneously to find your ultimate wealth, power, and luck vibration.</p>
+                            <h3 style="color: var(--accent-cyan); font-family: var(--font-heading);">Mobile number numerology</h3>
+                            <p class="tagline">Compare up to four numbers against your birth numbers, with the points behind each score.</p>
                         </div>
 
                         <!-- 4 Mobile Number Inputs Bar -->
@@ -335,7 +280,7 @@
                         </div>
 
                         <div style="text-align: center; margin-bottom: 1.25rem;">
-                            <button type="button" id="analyze-mobile-btn" class="glow-btn" style="padding: 0.6rem 1.75rem; font-size: 0.95rem;">📱 Analyze Mobile Numbers Now</button>
+                            <button type="button" id="analyze-mobile-btn" class="glow-btn" style="padding: 0.6rem 1.75rem; font-size: 0.95rem;">Analyze Mobile Numbers Now</button>
                         </div>
 
                         <!-- 4 Mobile Numbers Analysis Matrix -->
@@ -352,10 +297,10 @@
                     <div class="synastry-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 1rem; margin-bottom: 1.5rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <div>
-                                <h3>💼 Vocation & Profession Predictions</h3>
+                                <h3>Vocation & Profession Predictions</h3>
                                 <p class="tagline">Astrological 10th House Midheaven & Numerology Lo Shu Career Alignment Matrix.</p>
                             </div>
-                            <span id="career-title-badge" class="synastry-title-badge" style="font-size: 0.95rem; padding: 0.3rem 0.9rem;">🏆 Vocation Archetype</span>
+                            <span id="career-title-badge" class="synastry-title-badge" style="font-size: 0.95rem; padding: 0.3rem 0.9rem;">Vocation Archetype</span>
                         </div>
                     </div>
 
@@ -375,7 +320,7 @@
 
                     <!-- Top Recommended Sectors Grid -->
                     <div style="margin-bottom: 1.5rem;">
-                        <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); margin-bottom: 1rem;">🚀 Top Recommended High-Success Career Sectors</h4>
+                        <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); margin-bottom: 1rem;">Top Recommended High-Success Career Sectors</h4>
                         <div id="recommended-sectors-grid" class="synastry-details-grid">
                             <!-- Dynamic Sector Cards -->
                         </div>
@@ -384,11 +329,11 @@
                     <!-- Work Environment & Avoid Sectors Grid -->
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
                         <div class="glass-panel" style="padding: 1.25rem;">
-                            <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); margin-bottom: 0.5rem;">🎯 Ideal Work Environment & Leadership Style</h4>
+                            <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); margin-bottom: 0.5rem;">Ideal Work Environment & Leadership Style</h4>
                             <p id="work-environment-text" style="color: var(--text-main); font-size: 0.9rem; line-height: 1.5;">Dynamic, goal-oriented environment with executive autonomy.</p>
                         </div>
                         <div class="glass-panel" style="padding: 1.25rem; border-color: rgba(248, 113, 113, 0.4);">
-                            <h4 style="color: #f87171; font-family: var(--font-heading); margin-bottom: 0.5rem;">⚠️ Career Sectors & Environments to Avoid</h4>
+                            <h4 style="color: #f87171; font-family: var(--font-heading); margin-bottom: 0.5rem;">Career Sectors & Environments to Avoid</h4>
                             <ul id="avoid-sectors-list" style="padding-left: 1.2rem; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">
                                 <li>High-friction, micro-managed roles lacking growth prospects.</li>
                             </ul>
@@ -396,8 +341,8 @@
                     </div>
 
                     <!-- Career Elevation & Feng Shui Remedies -->
-                    <div class="glass-panel" style="padding: 1.5rem; border-color: var(--border-highlight); background: rgba(15, 23, 42, 0.85);">
-                        <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); margin-bottom: 0.75rem;">🌟 Actionable Career Elevation & Power Remedies</h4>
+                    <div class="glass-panel" style="padding: 1.5rem; border-color: var(--border-highlight); background: rgba(20, 24, 33, 0.85);">
+                        <h4 style="color: var(--accent-cyan); font-family: var(--font-heading); margin-bottom: 0.75rem;">Actionable Career Elevation & Power Remedies</h4>
                         <div id="career-remedies-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
                             <!-- Dynamic Career Remedies -->
                         </div>
@@ -409,7 +354,7 @@
             <section id="pinnacles-tab" class="tab-content">
                 <div class="glass-panel pinnacles-container">
                     <div class="pinnacles-header">
-                        <h3>🏔️ 4 Major Life Pinnacles & Challenge Cycles</h3>
+                        <h3>4 Major Life Pinnacles & Challenge Cycles</h3>
                         <p class="tagline">Map out your key lifetime phases, major growth peaks, and core personal challenges.</p>
                     </div>
 
@@ -423,14 +368,14 @@
             <section id="synastry-tab" class="tab-content">
                 <div class="glass-panel synastry-panel">
                     <div class="synastry-header">
-                        <h3>💖 Synastry & Cosmic Compatibility Matcher</h3>
+                        <h3>Synastry & Cosmic Compatibility Matcher</h3>
                         <p class="tagline">Explore deep elemental chemistry, life path synergy, and 4 pillars of relationship harmony.</p>
                     </div>
 
                     <form id="synastry-form" class="synastry-form-card">
                         <div class="synastry-grid">
                             <div class="person-box glass-panel">
-                                <h4>👤 Person 1</h4>
+                                <h4>Person 1</h4>
                                 <div class="form-group">
                                     <label for="p1_name">Full Name</label>
                                     <input type="text" id="p1_name" value="Celeste" placeholder="Person 1 Name">
@@ -442,11 +387,11 @@
                             </div>
 
                             <div class="versus-divider">
-                                <span>⚡</span>
+                                <span></span>
                             </div>
 
                             <div class="person-box glass-panel">
-                                <h4>👤 Person 2</h4>
+                                <h4>Person 2</h4>
                                 <div class="form-group">
                                     <label for="p2_name">Full Name</label>
                                     <input type="text" id="p2_name" value="Julian" placeholder="Person 2 Name">
@@ -459,7 +404,7 @@
                         </div>
 
                         <div class="synastry-submit">
-                            <button type="submit" class="glow-btn">✨ Calculate Synastry Compatibility</button>
+                            <button type="submit" class="glow-btn">Calculate Synastry Compatibility</button>
                         </div>
                     </form>
 
@@ -472,7 +417,7 @@
             <!-- TAB 4: DAILY FORECAST -->
             <section id="horoscope-tab" class="tab-content">
                 <div class="glass-panel horoscope-panel">
-                    <h3>🌟 Daily Transit & Cosmic Guidance</h3>
+                    <h3>Daily Transit & Cosmic Guidance</h3>
                     <div class="horoscope-content" id="daily-horoscope-area">
                         <div class="vibe-card">
                             <h4>Current Transit Alignment</h4>
@@ -491,30 +436,34 @@
                     </div>
                 </div>
             </section>
+            <section id="insights-tab" class="tab-content">
+                <div class="glass-panel">
+                    <h3>Timing &amp; Transits</h3>
+                    <p class="tagline">What the sky is doing now, and how it relates to your birth details.</p>
+                    <div id="insights-body"></div>
+                </div>
+            </section>
+            </div>
+            </div>
         </main>
 
-        <!-- App Footer & Copyright -->
-        <footer class="app-footer glass-panel">
-            <div class="footer-brand-banner">
-                <div class="footer-logo">
-                    <span class="logo-icon">✨</span>
-                    <span class="logo-title">AstroVedic Cosmic Engine</span>
-                </div>
-                <p class="footer-desc">
-                    High-precision ephemeris natal chart calculations, sacred Lo Shu grid energy matrix, Pythagorean & Chaldean numerology, Synastry compatibility matcher, Name Correction, Mobile Inspector, and Vocation predictions.
-                </p>
-                <div class="footer-badges">
-                    <span class="synastry-title-badge" style="font-size: 0.75rem; padding: 0.2rem 0.6rem;">v2.5.0 Premium Edition</span>
-                    <span class="synastry-title-badge" style="font-size: 0.75rem; padding: 0.2rem 0.6rem;">🔒 100% Confidential & Secure</span>
-                </div>
-            </div>
+        <section id="features" class="band">
+            <div class="section-head"><span class="kicker">Features</span><h2>Everything in one place</h2></div>
+            <div class="feature-grid"><article><i aria-hidden="true">☉︎</i><h3>Natal chart</h3><p>Planets, houses and aspects, with a selectable wheel.</p></article><article><i aria-hidden="true">№︎</i><h3>Numerology</h3><p>Core numbers, Lo Shu grid, name and mobile analysis.</p></article><article><i aria-hidden="true">◆︎</i><h3>Career guidance</h3><p>Suggested sectors, work style and practical remedies.</p></article><article><i aria-hidden="true">▲︎</i><h3>Life cycles</h3><p>Your four pinnacle and challenge phases.</p></article><article><i aria-hidden="true">♡︎</i><h3>Compatibility</h3><p>Compare two people for relationships and business.</p></article><article><i aria-hidden="true">↻︎</i><h3>Timing</h3><p>Transits, solar return, progressions and monthly numbers.</p></article></div>
+        </section>
+        <section id="how" class="band">
+            <div class="section-head"><span class="kicker">How it works</span><h2>Three simple steps</h2></div>
+            <ol class="steps"><li><b>1</b><h3>Enter your details</h3><p>Name, birth date, time in UTC and city.</p></li><li><b>2</b><h3>Explore the report</h3><p>Move between sections and select any card for more detail.</p></li><li><b>3</b><h3>Download the PDF</h3><p>Run the compatibility match to unlock the full report.</p></li></ol>
+        </section>
 
-            <div class="footer-bottom">
-                <p>© 2026 AstroVedic Cosmic Engine. All Rights Reserved.</p>
-                <p class="disclaimer-text">
-                    <strong>Disclaimer:</strong> Astrological and numerological calculations provide spiritual guidance, personal growth insights, and self-awareness tools. All calculations are generated for educational and personal empowerment purposes.
-                </p>
+        <footer class="site-footer">
+            <div class="footer-cols">
+                <div><div class="brand"><span class="logo-icon">A</span><span class="brand-name">AstraNumerics</span></div>
+                    <p>Natal chart and numerology insights for self-reflection.</p></div>
+                <div><h4>Explore</h4><a href="#calculator">Calculator</a><a href="#report">Your report</a><a href="#features">Features</a></div>
+                <div><h4>Please note</h4><p>Astrology and numerology offer reflection and guidance. They are for educational and personal use, not professional advice.</p></div>
             </div>
+            <p class="copyright">© 2026 AstraNumerics. All rights reserved.</p>
         </footer>
     </div>
 
@@ -532,8 +481,11 @@
     </div>
 
     <!-- Application JavaScript Engine -->
-    <script src="natal-wheel.js?v=4.0"></script>
-    <script src="pdf-generator.js?v=4.0"></script>
-    <script src="app.js?v=4.0"></script>
+    <script src="natal-wheel.js?v=7.1"></script>
+    <script src="pdf-generator.js?v=7.2"></script>
+    <script src="name-view.js?v=2"></script>
+    <script src="app.js?v=8.1"></script>
+    <script src="astro-view.js?v=1"></script>
+    <script src="insights.js?v=1"></script>
 </body>
 </html>

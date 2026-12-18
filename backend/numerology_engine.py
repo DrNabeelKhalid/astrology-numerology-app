@@ -4,6 +4,7 @@ Supports Pythagorean (1-9) & Chaldean (1-8) systems, Master Numbers (11, 22, 33)
 Life Path, Expression, Soul Urge, Personality, Birthday, and Personal Year cycles.
 """
 
+from datetime import date
 from typing import Dict, Any, List
 
 PYTHAGOREAN_MAP = {
@@ -286,17 +287,11 @@ def calculate_kua_number(year: int, gender: str = "male") -> int:
     while year_sum > 9:
         year_sum = sum(int(d) for d in str(year_sum))
 
-    gender_clean = gender.lower()
-    if year < 2000:
-        if gender_clean in ("female", "f"):
-            kua = year_sum + 4
-        else:
-            kua = 11 - year_sum
-    else:  # Born 2000 or later
-        if gender_clean in ("female", "f"):
-            kua = year_sum + 6
-        else:
-            kua = 10 - year_sum
+    # The full four-digit year sum already covers the century, so one rule applies to all years
+    if gender.lower() in ("female", "f"):
+        kua = year_sum + 4
+    else:
+        kua = 11 - year_sum
 
     while kua > 9:
         kua = sum(int(d) for d in str(kua))
@@ -849,192 +844,241 @@ MOBILE_RULING_PLANETS = {
 }
 
 
-def analyze_name_spelling_options(full_name: str, driver_num: int, life_path_num: int) -> Dict[str, Any]:
-    """
-    Provides authentic Chaldean & Pythagorean name analysis, component breakdown,
-    planetary enemy check, and recommends Royal Star Master Name Spellings.
-    """
-    pyth = calculate_name_numbers(full_name, "pythagorean")
-    chal = calculate_name_numbers(full_name, "chaldean")
+NATURE_POINTS = {"Ultra Favorable": 3, "Favorable": 2, "Neutral": 1, "Challenging": 0}
 
-    current_pyth_num = pyth["expression"]["number"]
-    current_chal_compound = chal["compound_number"]
-    current_chal_num = chal["expression"]["number"]
-    current_chal_meaning = chal["compound_meaning"]
 
-    # Component Breakdown
-    words = [w.strip() for w in full_name.split() if w.strip()]
-    components = []
-    for w in words:
-        clean_w = "".join(c.upper() for c in w if c.isalpha())
-        p_tot = sum(PYTHAGOREAN_MAP.get(c, 0) for c in clean_w)
-        c_tot = sum(CHALDEAN_MAP.get(c, 0) for c in clean_w)
-        p_sing = reduce_number(p_tot)
-        c_sing = reduce_number(c_tot)
-        c_info = CHALDEAN_COMPOUND_MEANINGS.get(c_tot, {
-            "name": f"Compound #{c_tot}",
-            "nature": "Favorable" if c_sing in (1, 3, 5, 6) else "Neutral",
-            "vibe": f"Vibration of Single Digit #{c_sing}."
-        })
-        components.append({
-            "component_word": w,
-            "pythagorean_sum": p_tot,
-            "pythagorean_single": p_sing,
-            "chaldean_compound": c_tot,
-            "chaldean_single": c_sing,
-            "chaldean_meaning": c_info
-        })
+def _planet_relation(number: int, birth_number: int) -> str:
+    row = PLANETARY_FRIENDSHIP_MATRIX.get(reduce_number(birth_number, keep_master=False), {})
+    if number in row.get("enemies", set()):
+        return "enemy"
+    return "friend" if number in row.get("friends", set()) else "neutral"
 
-    # Planetary Enemy Check vs Driver & Life Path
-    driver_friends = PLANETARY_FRIENDSHIP_MATRIX.get(driver_num, {}).get("friends", {1, 3, 5, 6})
-    driver_enemies = PLANETARY_FRIENDSHIP_MATRIX.get(driver_num, {}).get("enemies", set())
-    lp_friends = PLANETARY_FRIENDSHIP_MATRIX.get(life_path_num, {}).get("friends", {1, 3, 5, 6})
-    lp_enemies = PLANETARY_FRIENDSHIP_MATRIX.get(life_path_num, {}).get("enemies", set())
 
-    is_enemy = (current_chal_num in driver_enemies) or (current_chal_num in lp_enemies)
-    is_friend = (current_chal_num in driver_friends) and (current_chal_num in lp_friends)
+def check_name_spelling(name: str, driver_num: int, life_path_num: int) -> Dict[str, Any]:
+    """Scores one spelling: Chaldean compound plus its fit with the Driver and Life Path numbers."""
+    words = []
+    for word in name.split():
+        letters = [[c, CHALDEAN_MAP[c.upper()]] for c in word if c.upper() in CHALDEAN_MAP]
+        if letters:
+            total = sum(v for _, v in letters)
+            words.append({"word": word, "letters": letters, "total": total,
+                          "single": reduce_number(total, keep_master=False)})
+    compound = sum(w["total"] for w in words)
+    single = reduce_number(compound, keep_master=False)
+    meaning = CHALDEAN_COMPOUND_MEANINGS.get(compound) or CHALDEAN_COMPOUND_MEANINGS.get(single) or {
+        "name": f"Single number {single}", "nature": "Neutral",
+        "vibe": "No compound meaning is listed for this total, so only the single number is used."}
+    driver = _planet_relation(single, driver_num)
+    life = _planet_relation(single, life_path_num)
 
-    if is_enemy:
-        current_harmony = f"🚨 Planetary Enemy Alert — Name Single Digit #{current_chal_num} is hostile to Driver #{driver_num} / LP #{life_path_num}"
-    elif is_friend and current_chal_meaning.get("nature") == "Ultra Favorable":
-        current_harmony = f"🏆 Royal Star Master Alignment — Chaldean #{current_chal_compound} ({current_chal_meaning.get('name')}) is 100% Synchronized!"
-    elif is_friend:
-        current_harmony = f"🌟 Highly Favorable Harmony — Chaldean #{current_chal_num} & Pythagorean #{current_pyth_num} align with Driver #{driver_num}"
-    else:
-        current_harmony = "⚠️ Neutral Vibration — Name Spelling Optimization Recommended"
-
-    # Royal Star & Auspicious Name Spelling Candidate Generator
-    base_parts = [w.strip() for w in full_name.split() if w.strip()]
-    first_name = base_parts[0] if base_parts else full_name
-    middle_name = " ".join(base_parts[1:-1]) if len(base_parts) > 2 else ""
-    last_name = base_parts[-1] if len(base_parts) > 1 else ""
-
-    candidate_spellings = [
-        full_name,
-        f"{first_name} A. {last_name}".strip(),
-        f"{first_name} K. {last_name}".strip(),
-        f"{first_name} S. {last_name}".strip(),
-        f"{first_name} V. {last_name}".strip(),
-        f"{first_name}{first_name[-1] if first_name else ''} {last_name}".strip(),
-        f"{first_name} {last_name}{last_name[-1] if last_name else ''}".strip(),
-        f"{first_name}a {last_name}".strip(),
-        f"{first_name}e {last_name}".strip(),
-        f"{first_name}i {last_name}".strip(),
-        f"{first_name}h {last_name}".strip(),
-        f"{first_name} {last_name}h".strip()
+    checks = [
+        {"label": "Compound meaning", "ok": NATURE_POINTS[meaning["nature"]] >= 2,
+         "bad": meaning["nature"] == "Challenging", "detail": f"{compound}: {meaning['nature']}"},
+        {"label": f"Driver {driver_num}", "ok": driver == "friend", "bad": driver == "enemy",
+         "detail": f"{single} is {'an' if driver == 'enemy' else 'a'} {driver}"},
+        {"label": f"Life path {life_path_num}", "ok": life == "friend", "bad": life == "enemy",
+         "detail": f"{single} is {'an' if life == 'enemy' else 'a'} {life}"},
     ]
-
-    variations = []
-    seen = set()
-
-    for cand in candidate_spellings:
-        if not cand or cand in seen:
-            continue
-        seen.add(cand)
-
-        p_cand = calculate_name_numbers(cand, "pythagorean")
-        c_cand = calculate_name_numbers(cand, "chaldean")
-
-        c_expr = p_cand["expression"]["number"]
-        ch_comp = c_cand["compound_number"]
-        ch_expr = c_cand["expression"]["number"]
-        ch_meaning = c_cand["compound_meaning"]
-
-        c_enemy = (ch_expr in driver_enemies) or (ch_expr in lp_enemies)
-        c_friend = (ch_expr in driver_friends) and (ch_expr in lp_friends)
-        is_royal = ch_meaning.get("nature") == "Ultra Favorable"
-
-        if c_enemy:
-            continue # Skip enemy vibrations
-
-        if is_royal and c_friend:
-            rating = f"🏆 98% Royal Star Master (#{ch_comp} {ch_meaning.get('name')})"
-            reason = f"Chaldean Compound #{ch_comp} ({ch_meaning.get('name')}) — {ch_meaning.get('vibe')} Perfect friend with Driver #{driver_num} & LP #{life_path_num}."
-        elif c_friend:
-            rating = f"🌟 92% Auspicious Harmony (#{ch_comp})"
-            reason = f"Chaldean Expression #{ch_expr} & Pythagorean #{c_expr} creates strong planetary friendship with Driver #{driver_num}."
-        else:
-            rating = f"✨ 85% Favorable Balance (#{ch_comp})"
-            reason = f"Chaldean Compound #{ch_comp} ({ch_meaning.get('name')}) provides balanced energy."
-
-        variations.append({
-            "spelling": cand,
-            "pythagorean_expression": c_expr,
-            "chaldean_compound": ch_comp,
-            "chaldean_expression": ch_expr,
-            "chaldean_name": ch_meaning.get("name", ""),
+    points = {"friend": 2, "neutral": 1, "enemy": 0}
+    score = NATURE_POINTS[meaning["nature"]] + points[driver] + points[life]  # 0 to 7
+    if any(c["bad"] for c in checks):
+        rating = "Needs attention"
+    elif score >= 7:
+        rating = "Excellent"
+    elif score >= 5:
+        rating = "Good"
+    else:
+        rating = "Fair"
+    return {"spelling": name, "words": words, "chaldean_compound": compound, "chaldean_expression": single,
+            "chaldean_name": meaning["name"], "meaning": meaning, "checks": checks, "score": score,
             "rating": rating,
-            "reason": reason
-        })
+            "pythagorean_expression": calculate_name_numbers(name, "pythagorean")["expression"]["number"]}
 
-    # Sort candidates by rating quality
-    variations.sort(key=lambda x: ("🏆" in x["rating"], "🌟" in x["rating"]), reverse=True)
+
+def _spelling_candidates(full_name: str):
+    """Yields (spelling, description, effort). Effort 1 keeps the sound, 2 adds an initial."""
+    words = full_name.split()
+    targets = sorted({0, len(words) - 1}) if words else []
+    for i in targets:
+        word = words[i]
+        low = word.lower()
+        if len(word) < 2 or not word.isalpha():
+            continue
+        edits = []
+        for j in range(1, len(word)):
+            c, before, after = low[j], low[j - 1], low[j + 1:j + 2]
+            if c not in "hqwxy" and c != before and c != after:
+                edits.append((word[:j + 1] + c + word[j + 1:], f"Double the '{c}' in {word}"))
+            if c == after:
+                edits.append((word[:j] + word[j + 1:], f"Use a single '{c}' in {word}"))
+            if c in "tkdg" and after != "h":
+                edits.append((word[:j + 1] + "h" + word[j + 1:], f"Add 'h' after the '{c}' in {word}"))
+        for j in range(1, len(word)):
+            swaps = {"i": "y", "y": "i", "v": "w", "w": "v"}
+            if low[j] in swaps:
+                edits.append((word[:j] + swaps[low[j]] + word[j + 1:], f"Write '{swaps[low[j]]}' instead of '{low[j]}' in {word}"))
+        for extra in ("a", "e", "h"):
+            if low[-1] != extra and not (extra != "h" and low[-1] in "aeiou"):
+                edits.append((word + extra, f"Add '{extra}' to the end of {word}"))
+        for new_word, description in edits:
+            yield " ".join(words[:i] + [new_word] + words[i + 1:]), description, 1
+
+    if len(words) > 1:
+        for initial in "AKSRMNDJ":
+            yield " ".join(words[:-1] + [initial + "."] + words[-1:]), f"Add the middle initial {initial}.", 2
+
+
+def analyze_name_spelling_options(full_name: str, driver_num: int, life_path_num: int) -> Dict[str, Any]:
+    """Checks the current name and suggests spellings that score higher than it does."""
+    current = check_name_spelling(full_name, driver_num, life_path_num)
+
+    found, seen = [], {full_name.lower()}
+    for spelling, description, effort in _spelling_candidates(full_name):
+        if spelling.lower() in seen:
+            continue
+        seen.add(spelling.lower())
+        option = check_name_spelling(spelling, driver_num, life_path_num)
+        if any(c["bad"] for c in option["checks"]):
+            continue
+        fixes = any(c["bad"] for c in current["checks"])
+        if option["score"] < 5 or (option["score"] <= current["score"] and not fixes):
+            continue
+        option.update(change=description, effort=effort)
+        found.append(option)
+    found.sort(key=lambda o: (-o["score"], o["effort"]))
+
+    # Keep the list varied: at most two per total and two added initials.
+    variations, per_total, initials = [], {}, 0
+    for option in found:
+        total = option["chaldean_compound"]
+        if per_total.get(total, 0) >= 2 or (option["effort"] == 2 and initials >= 2):
+            continue
+        per_total[total] = per_total.get(total, 0) + 1
+        initials += option["effort"] == 2
+        option["reason"] = f"{option['change']}. Total {total} ({option['chaldean_name']}): {option['meaning']['vibe']}"
+        variations.append(option)
+        if len(variations) == 6:
+            break
+
+    if any(c["bad"] for c in current["checks"]):
+        verdict = "A spelling change is worth considering"
+    elif current["score"] >= 7:
+        verdict = "Your current spelling already scores full marks"
+    else:
+        verdict = "Your current spelling is workable"
+    targets = [n for n in range(1, 10)
+               if _planet_relation(n, driver_num) == "friend" and _planet_relation(n, life_path_num) == "friend"]
 
     return {
         "current_name": full_name,
-        "current_expression": current_pyth_num,
-        "current_chaldean_compound": current_chal_compound,
-        "current_chaldean_expression": current_chal_num,
-        "current_chaldean_meaning": current_chal_meaning,
-        "current_harmony_status": current_harmony,
-        "components": components,
-        "recommended_variations": variations[:6]
+        "driver_number": driver_num,
+        "life_path_number": life_path_num,
+        "current": current,
+        "current_expression": current["pythagorean_expression"],
+        "current_chaldean_compound": current["chaldean_compound"],
+        "current_chaldean_expression": current["chaldean_expression"],
+        "current_chaldean_meaning": current["meaning"],
+        "current_harmony_status": verdict,
+        "target_numbers": targets,
+        "components": [{"component_word": w["word"], "chaldean_compound": w["total"], "chaldean_single": w["single"]}
+                       for w in current["words"]],
+        "recommended_variations": variations,
     }
 
 
-def analyze_mobile_numbers(phone_numbers: List[str], driver_num: int, life_path_num: int) -> Dict[str, Any]:
-    """Analyzes up to 4 mobile numbers, evaluates ruling planet vibration, and recommends the #1 best mobile number."""
-    results = []
+def check_mobile_number(number: str, driver_num: int, life_path_num: int, missing: List[int] = ()) -> Dict[str, Any]:
+    """Scores one number out of 100: total against Driver (40) and Life Path (35), last four digits (25)."""
+    digits = [int(d) for d in str(number) if d.isdigit()]
+    if not 7 <= len(digits) <= 15:
+        return None
+    raw = sum(digits)
+    total = reduce_number(raw, keep_master=False)
+    last_raw = sum(digits[-4:])
+    last = reduce_number(last_raw, keep_master=False) if last_raw else 0
+    driver = _planet_relation(total, driver_num)
+    life = _planet_relation(total, life_path_num)
+    ending = _planet_relation(last, driver_num)
 
-    for idx, phone in enumerate(phone_numbers[:4]): # Max 4 mobile numbers
-        clean_digits = [int(d) for d in str(phone) if d.isdigit()]
-        if not clean_digits:
+    def check(label, number_used, relation, points):
+        article = "an" if relation == "enemy" else "a"
+        return {"label": label, "ok": relation == "friend", "bad": relation == "enemy", "points": points,
+                "detail": f"{number_used} is {article} {relation}"}
+
+    checks = [
+        check(f"Total vs Driver {driver_num}", total, driver, {"friend": 40, "neutral": 25, "enemy": 0}[driver]),
+        check(f"Total vs Life path {life_path_num}", total, life, {"friend": 35, "neutral": 20, "enemy": 0}[life]),
+        check(f"Last four ({''.join(map(str, digits[-4:]))})", last, ending, {"friend": 25, "neutral": 15, "enemy": 0}[ending]),
+    ]
+    score = sum(c["points"] for c in checks)
+    if checks[0]["bad"] or checks[1]["bad"]:
+        rating = "Needs attention"
+    elif score >= 85:
+        rating = "Excellent"
+    elif score >= 65:
+        rating = "Good"
+    else:
+        rating = "Fair"
+
+    # Last digits that would turn the total into one friendly to both birth numbers.
+    endings = []
+    for d in range(10):
+        new_total = reduce_number(raw - digits[-1] + d, keep_master=False)
+        if d != digits[-1] and all(_planet_relation(new_total, n) == "friend" for n in (driver_num, life_path_num)):
+            endings.append({"digit": d, "total": new_total})
+
+    planet = MOBILE_RULING_PLANETS.get(total, MOBILE_RULING_PLANETS[5])
+    return {
+        "mobile_number": str(number),
+        "digits": digits,
+        "raw_sum": raw,
+        "total_single_digit": total,
+        "ruling_planet": planet["planet"],
+        "vibe": planet["vibe"],
+        "best_suited_for": planet["fav_for"],
+        "checks": checks,
+        "compatibility_score": score,
+        "compatibility_label": rating,
+        "digit_counts": [digits.count(d) for d in range(10)],
+        "supplies_missing": sorted(set(digits) & set(missing)),
+        "better_endings": endings if score < 85 or rating == "Needs attention" else [],
+    }
+
+
+def analyze_mobile_numbers(phone_numbers: List[str], driver_num: int, life_path_num: int,
+                           missing: List[int] = ()) -> Dict[str, Any]:
+    """Analyzes up to 4 mobile numbers and ranks them."""
+    results, invalid, seen = [], [], set()
+    for idx, phone in enumerate(phone_numbers[:4]):
+        key = "".join(c for c in str(phone) if c.isdigit())
+        if key in seen:
             continue
+        result = check_mobile_number(phone, driver_num, life_path_num, missing)
+        if result is None:
+            invalid.append(str(phone))
+            continue
+        seen.add(key)
+        result["index"] = idx + 1
+        results.append(result)
 
-        raw_sum = sum(clean_digits)
-        reduced = reduce_number(raw_sum, keep_master=False)
-
-        planet_info = MOBILE_RULING_PLANETS.get(reduced, MOBILE_RULING_PLANETS[5])
-
-        if reduced in (5, 6, 1, 3) or reduced in (driver_num, life_path_num):
-            compat_score = 95
-            compat_label = "🌟 Excellent Commercial & Wealth Harmony"
-        elif reduced in (2, 7, 9):
-            compat_score = 80
-            compat_label = "✨ Favorable Neutral Harmony"
-        else: # 4, 8
-            compat_score = 65
-            compat_label = "⚠️ Requires Hard Work & Strict Financial Discipline"
-
-        results.append({
-            "index": idx + 1,
-            "mobile_number": str(phone),
-            "raw_sum": raw_sum,
-            "total_single_digit": reduced,
-            "ruling_planet": planet_info["planet"],
-            "vibe": planet_info["vibe"],
-            "best_suited_for": planet_info["fav_for"],
-            "compatibility_score": compat_score,
-            "compatibility_label": compat_label
-        })
-
-    sorted_res = sorted(results, key=lambda x: x["compatibility_score"], reverse=True)
-    best_mobile = sorted_res[0] if sorted_res else None
-
+    ranked = sorted(results, key=lambda r: (r["compatibility_label"] != "Needs attention", r["compatibility_score"]),
+                    reverse=True)
     return {
         "analyzed_count": len(results),
-        "mobile_analysis_list": results,
-        "best_recommended_mobile": best_mobile
+        "mobile_analysis_list": ranked,
+        "best_recommended_mobile": ranked[0] if ranked else None,
+        "invalid_numbers": invalid,
+        "target_numbers": [n for n in range(1, 10)
+                           if all(_planet_relation(n, b) == "friend" for b in (driver_num, life_path_num))],
     }
 
 
-def generate_full_numerology_profile(full_name: str, year: int, month: int, day: int, gender: str = "male", current_year: int = 2026, mobile_numbers: List[str] = None) -> Dict[str, Any]:
+def generate_full_numerology_profile(full_name: str, year: int, month: int, day: int, gender: str = "male", current_year: int = None, mobile_numbers: List[str] = None) -> Dict[str, Any]:
     """Generates complete Numerology Blueprint including Lo Shu Grid, Pinnacles, Name Spelling Analysis, and Mobile Number Inspector."""
     life_path = calculate_life_path(year, month, day)
     birthday_num = reduce_number(day)
     pythagorean_name = calculate_name_numbers(full_name, "pythagorean")
     chaldean_name = calculate_name_numbers(full_name, "chaldean")
-    personal_year = calculate_personal_year(month, day, current_year)
+    personal_year = calculate_personal_year(month, day, current_year or date.today().year)
     loshu_grid = calculate_loshu_grid(day, month, year, gender)
     pinnacles = calculate_pinnacles_and_challenges(month, day, year, life_path["number"])
 
@@ -1047,7 +1091,8 @@ def generate_full_numerology_profile(full_name: str, year: int, month: int, day:
     # Mobile Number Inspector
     if not mobile_numbers:
         mobile_numbers = ["9876543210", "9123456789"]
-    mobile_analysis = analyze_mobile_numbers(mobile_numbers, driver_num, lp_num)
+    mobile_analysis = analyze_mobile_numbers(mobile_numbers, driver_num, lp_num,
+        [r["number"] for r in calculate_loshu_grid(day, month, year, gender)["missing_numbers"]])
 
     return {
         "full_name": full_name,

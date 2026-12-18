@@ -1,0 +1,21 @@
+{
+  "note": "Fictitious people and dates. Expected numbers were worked out by hand from the published rules.",
+  "sky_cases": [
+    {"date": [1960, 1, 3, 0, 5], "lat": -33.87, "lon": 151.21},
+    {"date": [1975, 11, 30, 23, 45], "lat": 51.51, "lon": -0.13},
+    {"date": [1990, 5, 15, 10, 30], "lat": 31.52, "lon": 74.36},
+    {"date": [1996, 7, 24, 14, 30], "lat": 40.71, "lon": -74.01},
+    {"date": [2004, 2, 29, 6, 0], "lat": 25.20, "lon": 55.27},
+    {"date": [2020, 12, 21, 18, 0], "lat": 64.13, "lon": -21.90}
+  ],
+  "numerology_cases": [
+    {"name": "John Smith", "date": [1990, 5, 15], "gender": "male",
+     "life_path": 3, "driver": 6, "conductor": 3, "kua": 1, "pythagorean": 8, "chaldean_compound": 35},
+    {"name": "Sara Khan", "date": [1996, 7, 24], "gender": "female",
+     "life_path": 2, "driver": 6, "conductor": 2, "kua": 2, "pythagorean": 1, "chaldean_compound": 20},
+    {"name": "Ali Raza", "date": [2000, 1, 1], "gender": "male",
+     "life_path": 4, "driver": 1, "conductor": 4, "kua": 9, "pythagorean": 5, "chaldean_compound": 16},
+    {"name": "Mina Tariq", "date": [2005, 8, 9], "gender": "female",
+     "life_path": 6, "driver": 9, "conductor": 6, "kua": 2, "pythagorean": 3, "chaldean_compound": 20}
+  ]
+}

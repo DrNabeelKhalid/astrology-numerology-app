@@ -7,14 +7,16 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator, Field
+from datetime import date, datetime
 import os
 
 from astrology_engine import calculate_natal_chart
-from numerology_engine import generate_full_numerology_profile
+from numerology_engine import generate_full_numerology_profile, check_name_spelling
 from synastry_engine import calculate_compatibility
 from career_engine import calculate_profession_predictions
 from pdf_engine import generate_pdf_report
+from insights_engine import calculate_insights
 
 app = FastAPI(
     title="Numerology & Astrology Cosmic Engine API",
@@ -45,6 +47,25 @@ class BirthProfileRequest(BaseModel):
     longitude: float = -74.0060
     mobile_numbers: list[str] = ["9876543210", "9123456789"]
     synastry: dict | None = None
+    light: bool = False  # print-friendly PDF
+
+    @model_validator(mode="after")
+    def check_birth_date(self):
+        date(self.year, self.month, self.day)  # raises ValueError for dates such as 30 February
+        if not (0 <= self.hour < 24 and 0 <= self.minute < 60):
+            raise ValueError("Birth time is out of range")
+        return self
+
+
+class NameCheckRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    driver: int = Field(ge=1, le=9)
+    life_path: int = Field(ge=1, le=33)
+
+
+@app.post("/api/numerology/name-check")
+def name_check(req: NameCheckRequest):
+    return check_name_spelling(req.name.strip(), req.driver, req.life_path)
 
 
 class SynastryRequest(BaseModel):
@@ -52,6 +73,12 @@ class SynastryRequest(BaseModel):
     person1_birth: str  # YYYY-MM-DD
     person2_name: str
     person2_birth: str  # YYYY-MM-DD
+
+    @model_validator(mode="after")
+    def check_dates(self):
+        for value in (self.person1_birth, self.person2_birth):
+            datetime.strptime(value, "%Y-%m-%d")
+        return self
 
 
 # API Endpoints
@@ -140,10 +167,12 @@ def generate_pdf_blueprint(req: BirthProfileRequest):
             "numerology": num_data,
             "career": career_data,
             "horoscope": horoscope_data,
-            "synastry": req.synastry
+            "synastry": req.synastry,
+            "insights": calculate_insights(req.year, req.month, req.day, req.hour, req.minute,
+                                           req.latitude, req.longitude)
         }
 
-        pdf_bytes = generate_pdf_report(combined_payload)
+        pdf_bytes = generate_pdf_report(combined_payload, light=req.light)
         filename = f"Cosmic_Blueprint_{req.full_name.replace(' ', '_')}.pdf"
 
         return Response(
@@ -162,6 +191,24 @@ def get_daily_horoscope():
         "lucky_numbers": [3, 7, 11, 21],
         "power_color": "Cosmic Gold (#ffd700)"
     }
+
+
+@app.post("/api/insights")
+def get_insights(req: BirthProfileRequest):
+    try:
+        return calculate_insights(
+            req.year, req.month, req.day, req.hour, req.minute,
+            req.latitude, req.longitude
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.middleware("http")
+async def revalidate_frontend(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("Cache-Control", "no-cache")
+    return response
 
 
 # Serve Frontend Web App

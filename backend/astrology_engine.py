@@ -7,6 +7,8 @@ import math
 from datetime import datetime
 from typing import Dict, Any, List
 
+import swisseph as swe
+
 ZODIAC_SIGNS = [
     {"name": "Aries", "symbol": "♈", "element": "Fire", "modality": "Cardinal", "ruler": "Mars"},
     {"name": "Taurus", "symbol": "♉", "element": "Earth", "modality": "Fixed", "ruler": "Venus"},
@@ -49,86 +51,21 @@ def julian_day(year: int, month: int, day: int, hour: float = 0.0) -> float:
     return JD
 
 
-def calculate_approx_planetary_positions(jd: float, latitude: float = 0.0, longitude: float = 0.0) -> Dict[str, float]:
+def calculate_planetary_positions(jd: float, latitude: float = 0.0, longitude: float = 0.0) -> Dict[str, float]:
     """
-    Computes accurate tropical ecliptic longitudes (0°-360°) for key astrological bodies
-    using Julian Day ephemeris algorithms.
+    Tropical ecliptic longitudes (0-360) from the Swiss Ephemeris
+    (Moshier mode, no data files needed), with Ascendant and Midheaven.
     """
-    T = (jd - 2451545.0) / 36525.0  # Julian Centuries from J2000.0
-
-    # Sun Mean Longitude & Anomaly
-    L0 = (280.46646 + 36000.76983 * T) % 360
-    M_sun = (357.52911 + 35999.05029 * T) % 360
-    sun_rad = math.radians(M_sun)
-    C_sun = (1.914602 - 0.004817 * T) * math.sin(sun_rad) + (0.019993 - 0.000101 * T) * math.sin(2 * sun_rad)
-    sun_lon = (L0 + C_sun) % 360
-
-    # Moon Mean Longitude & Anomaly
-    L_moon = (218.316 + 13.176396 * (jd - 2451545.0)) % 360
-    M_moon = (134.963 + 13.064993 * (jd - 2451545.0)) % 360
-    F_moon = (93.272 + 13.229350 * (jd - 2451545.0)) % 360
-    moon_rad = math.radians(M_moon)
-    moon_lon = (L_moon + 6.289 * math.sin(moon_rad)) % 360
-
-    # Mercury
-    mercury_lon = (sun_lon + 18.0 * math.sin(math.radians((252.25 + 1494.72 * T) % 360))) % 360
-
-    # Venus
-    venus_lon = (sun_lon + 32.0 * math.sin(math.radians((181.98 + 585.18 * T) % 360))) % 360
-
-    # Mars
-    mars_lon = (355.45 + 19140.30 * T + 10.69 * math.sin(math.radians((19.37 + 19140.30 * T) % 360))) % 360
-
-    # Jupiter
-    jupiter_lon = (34.40 + 3034.70 * T + 5.55 * math.sin(math.radians((20.00 + 3034.70 * T) % 360))) % 360
-
-    # Saturn
-    saturn_lon = (49.94 + 1222.11 * T + 6.35 * math.sin(math.radians((317.00 + 1222.11 * T) % 360))) % 360
-
-    # Uranus
-    uranus_lon = (313.23 + 428.48 * T) % 360
-
-    # Neptune
-    neptune_lon = (304.88 + 218.46 * T) % 360
-
-    # Pluto
-    pluto_lon = (238.93 + 145.18 * T) % 360
-
-    # Ascendant Calculation (Local Sidereal Time)
-    D = jd - 2451545.0
-    GMST = (18.697374558 + 24.06570982441908 * D) % 24
-    LST = (GMST + longitude / 15.0) % 24
-    RAMC = LST * 15.0  # Right Ascension of MC
-    eps = 23.4392911 - 0.0130042 * T  # Obliquity of Ecliptic
-
-    # Midheaven (MC) longitude
-    mc_rad = math.atan2(math.tan(math.radians(RAMC)), math.cos(math.radians(eps)))
-    mc_deg = math.degrees(mc_rad) % 360
-    if RAMC > 180 and mc_deg < 180:
-        mc_deg += 180
-    elif RAMC < 180 and mc_deg > 180:
-        mc_deg -= 180
-
-    # Ascendant longitude
-    asc_numerator = math.cos(math.radians(RAMC))
-    asc_denominator = -math.sin(math.radians(RAMC)) * math.cos(math.radians(eps)) - math.tan(math.radians(latitude)) * math.sin(math.radians(eps))
-    asc_rad = math.atan2(asc_numerator, asc_denominator)
-    ascendant_lon = math.degrees(asc_rad) % 360
-
-    return {
-        "Sun": sun_lon,
-        "Moon": moon_lon,
-        "Mercury": mercury_lon,
-        "Venus": venus_lon,
-        "Mars": mars_lon,
-        "Jupiter": jupiter_lon,
-        "Saturn": saturn_lon,
-        "Uranus": uranus_lon,
-        "Neptune": neptune_lon,
-        "Pluto": pluto_lon,
-        "Ascendant": ascendant_lon,
-        "Midheaven": mc_deg
+    bodies = {
+        "Sun": swe.SUN, "Moon": swe.MOON, "Mercury": swe.MERCURY, "Venus": swe.VENUS,
+        "Mars": swe.MARS, "Jupiter": swe.JUPITER, "Saturn": swe.SATURN,
+        "Uranus": swe.URANUS, "Neptune": swe.NEPTUNE, "Pluto": swe.PLUTO
     }
+    positions = {name: swe.calc_ut(jd, body, swe.FLG_MOSEPH)[0][0] for name, body in bodies.items()}
+    ascmc = swe.houses(jd, latitude, longitude, b"W")[1]
+    positions["Ascendant"] = ascmc[0]
+    positions["Midheaven"] = ascmc[1]
+    return positions
 
 
 def get_zodiac_details(degree: float) -> Dict[str, Any]:
@@ -258,7 +195,7 @@ def calculate_natal_chart(year: int, month: int, day: int, hour: float, minute: 
     decimal_hour = hour + minute / 60.0
     jd = julian_day(year, month, day, decimal_hour)
 
-    positions = calculate_approx_planetary_positions(jd, latitude, longitude)
+    positions = calculate_planetary_positions(jd, latitude, longitude)
 
     planet_data = {}
     elements_count = {"Fire": 0, "Earth": 0, "Air": 0, "Water": 0}
@@ -295,7 +232,8 @@ def calculate_natal_chart(year: int, month: int, day: int, hour: float, minute: 
             "sign_interpretation": sign_interp,
             "house_interpretation": house_interp,
             "guidance": guidance_text,
-            **zdetails
+            **zdetails,
+            "symbol": PLANET_SYMBOLS.get(name, "")
         }
 
         if name in ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Ascendant"]:

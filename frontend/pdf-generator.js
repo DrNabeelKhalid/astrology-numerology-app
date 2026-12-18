@@ -27,7 +27,10 @@ async function exportFullCosmicPDFReport(astrologyData, numerologyData, careerDa
         const [year, month, day] = birthDate.split("-").map(Number);
         const [hour, minute] = birthTime.split(":").map(Number);
 
+        const light = !!document.getElementById("pdf-light")?.checked;
+
         const payload = {
+            light,
             full_name: fullName,
             year, month, day,
             gender,
@@ -52,7 +55,7 @@ async function exportFullCosmicPDFReport(astrologyData, numerologyData, careerDa
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `Cosmic_Blueprint_${fullName.replace(/\s+/g, "_")}.pdf`;
+        a.download = `Cosmic_Blueprint_${fullName.replace(/\s+/g, "_")}${light ? "_Light" : ""}.pdf`;
         document.body.appendChild(a);
         a.click();
         a.remove();
