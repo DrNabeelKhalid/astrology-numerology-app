@@ -8,6 +8,8 @@ tab works; the site answers everything else, including "/".
 import os
 import sys
 
+os.environ["GRADIO_SSR_MODE"] = "False"  # must be set before gradio is imported
+
 import gradio as gr
 from gradio.routes import App as GradioApp
 from starlette.routing import Mount
@@ -63,5 +65,8 @@ if __name__ == "__main__":
             server_port=int(os.environ.get("PORT", 7860)),
             prevent_thread_lock=True,
             show_error=True,
+            # Spaces turn on Gradio's Node front end, which answers "/" itself and would
+            # bypass the site; plain Python serving keeps the site on every address.
+            ssr_mode=False,
         )
     demo.block_thread()
