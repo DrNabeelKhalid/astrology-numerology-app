@@ -8,8 +8,7 @@ import os
 import sys
 
 import gradio as gr
-import uvicorn
-from fastapi import FastAPI
+from starlette.routing import Mount
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "backend"))
 
@@ -35,9 +34,19 @@ with gr.Blocks(title="Astro Numerics") as demo:
     out = gr.Textbox(visible=False)
     gr.Button("ping", visible=False).click(ping, box, out, api_name="ping")
 
-root = FastAPI()
-root = gr.mount_gradio_app(root, demo, path="/gradio")
-root.mount("/", site)  # mounted last so the site handles every other address
+def serve():
+    """Let Gradio own the port (Spaces expects that), then put the site in front of it."""
+    if not getattr(demo, "is_running", False):
+        demo.launch(
+            server_name="0.0.0.0",
+            server_port=int(os.environ.get("PORT", 7860)),
+            prevent_thread_lock=True,
+            show_error=True,
+        )
+    # Routes are matched in order, so the site's catch-all mount goes first.
+    demo.app.router.routes.insert(0, Mount("/", app=site))
+    demo.block_thread()
+
 
 if __name__ == "__main__":
-    uvicorn.run(root, host="0.0.0.0", port=int(os.environ.get("PORT", 7860)))
+    serve()
