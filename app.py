@@ -29,7 +29,8 @@ def ping(text: str) -> str:
 
 
 with gr.Blocks(title="Astro Numerics") as demo:
-    gr.Markdown("Service endpoint. The site is at the root address.")
+    # The Space's App tab renders this page, so show the real site inside it.
+    gr.HTML('<iframe src="/" style="width:100%;height:92vh;border:0"></iframe>')
     box = gr.Textbox(visible=False)
     out = gr.Textbox(visible=False)
     gr.Button("ping", visible=False).click(ping, box, out, api_name="ping")
@@ -43,8 +44,12 @@ def serve():
             prevent_thread_lock=True,
             show_error=True,
         )
-    # Routes are matched in order, so the site's catch-all mount goes first.
-    demo.app.router.routes.insert(0, Mount("/", app=site))
+    # Routes match in order. Gradio keeps its own addresses (/config, /gradio_api, assets...)
+    # so the Space's App tab can load; the site takes everything else, including "/".
+    routes = demo.app.router.routes
+    root_routes = [r for r in routes if getattr(r, "path", None) == "/"]
+    others = [r for r in routes if r not in root_routes]
+    routes[:] = others + [Mount("/", app=site)] + root_routes
     demo.block_thread()
 
 
